@@ -5,6 +5,11 @@
   <!-- 音浪 prototype (2026-11-04) — see tools/wave-effect.md -->
   <canvas id="wave-canvas" aria-hidden="true"></canvas>
 
+  <!-- compact-bar progress hairline (his ask 2026-12-09): where the real
+       #progress-bar is hidden, this 2px line sits flush above the bar; it is
+       a readout only — no knob, no pointer events -->
+  <span id="mini-progress" class="mini-progress" aria-hidden="true"></span>
+
   <div class="player-row">
     <button id="prev-btn" aria-label="Previous"><i class="fa-solid fa-backward-step"></i></button>
     <button id="play-pause-btn" aria-label="Play / Pause"><i class="fa-solid fa-play"></i></button>
@@ -18,8 +23,8 @@
     <span id="duration" class="time">0:00</span>
 
     <i id="volume-icon" class="fa-solid fa-volume-low volume-icon"></i>
-    <input type="range" id="volume-slider" min="0" max="100" value="20" aria-label="Volume">
-    <span id="volume-display" class="volume-text">20%</span>
+    <input type="range" id="volume-slider" min="0" max="100" value="50" aria-label="Volume">
+    <span id="volume-display" class="volume-text">50%</span>
   </div>
 </div>
 

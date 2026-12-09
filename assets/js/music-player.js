@@ -28,6 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
     duration: document.getElementById('duration'),
     modeBtn: document.getElementById('mode-btn'),
     volumeDisplay: document.getElementById('volume-display'),
+    miniProgress: document.getElementById('mini-progress'),
   };
 
   if (!DOM.audio) return;
@@ -42,6 +43,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const setProgress = (el, value) => {
     el.value = value;
     el.style.setProperty('--progress', value + '%');
+  };
+
+  // the compact bar's hairline mirrors the slider; on every size it exists but
+  // only the compact media query displays it (his ask 2026-12-09)
+  const setMiniProgress = (percent) => {
+    if (DOM.miniProgress) DOM.miniProgress.style.width = percent + '%';
   };
 
   // ===== load playlist from the JSON block =====
@@ -135,13 +142,23 @@ document.addEventListener('DOMContentLoaded', () => {
     // volume back where the user set it (the ramp may have left it near zero)
     cancelRamp(false);
     DOM.audio.volume = volumeTarget();
+    // switching tracks must not leave the previous song's spectrum decaying on the
+    // new cover while its audio is still loading (his report 2026-12-09) — clear
+    // the wave now; the 'play' event restarts it with the new track's audio. The
+    // analyser also parks the old FFT between frames, so waveStart is told to
+    // purge it before drawing (wave.stale).
+    waveStop();
+    wave.stale = true;
     state.current = i;
+    // playhead memory dropped 2026-12-09 (「太麻烦了」):
+    // savedAt = 0;              // new track: playhead memory restarts at 0:00
     // remember the last switched track — every path (auto-advance, prev/next,
     // queue click) funnels through here. Only the index is stored; the progress
     // bar deliberately stays per-visit (currentTime resets to 0 below).
     try { localStorage.setItem('music-last-track', String(i)); } catch (e) { /* private mode */ }
     DOM.audio.src = t.file;
     DOM.audio.currentTime = 0;
+    setMiniProgress(0);   // the hairline restarts with the playhead
     DOM.audio.load();
     // was: DOM.name.textContent = t.name; — now "歌名 - 作者"
     showBarName(t.artist ? t.name + ' - ' + t.artist : t.name);
@@ -186,12 +203,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ===== highlight the card of the current track =====
   function updateCardStates() {
+    let hostMedia = null;
     document.querySelectorAll('.music-card').forEach((card, i) => {
       const isCurrent = i === state.current && !!state.tracks.length && card.querySelector('.play-fab');
       card.classList.toggle('is-playing', !!isCurrent);
+      if (isCurrent) hostMedia = card.querySelector('.work-media');
       const fab = card.querySelector('.play-fab i');
       if (fab) fab.className = (isCurrent && !DOM.audio.paused) ? 'fa-solid fa-pause' : 'fa-solid fa-play';
     });
+    // the playing card's cover carries the spectrum too (his ask 2026-12-09)
+    syncCoverWave(hostMedia);
   }
 
   function next() {
@@ -227,6 +248,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (state.isDragging || !DOM.audio.duration) return;
     const percent = (DOM.audio.currentTime / DOM.audio.duration) * 100;
     setProgress(DOM.progress, percent);
+    setMiniProgress(percent);
     DOM.currentTime.textContent = format(DOM.audio.currentTime);
   }
 
@@ -241,6 +263,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const percent = DOM.progress.value;
     const preview = (percent / 100) * DOM.audio.duration;
     setProgress(DOM.progress, percent);
+    setMiniProgress(percent);
     DOM.currentTime.textContent = format(preview);
   });
 
@@ -250,6 +273,18 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!DOM.audio.duration) return;
     DOM.audio.currentTime = (DOM.progress.value / 100) * DOM.audio.duration;
   });
+
+  // playhead memory tried 2026-12-09 and dropped the same day (「太麻烦了」) —
+  // the progress bar deliberately stays per-visit, as before:
+  // let savedAt = 0;
+  // let pendingSeek = null;
+  // function saveProgress() {
+  //   if (!state.tracks.length) return;
+  //   const t = DOM.audio.currentTime;
+  //   if (!Number.isFinite(t)) return;
+  //   savedAt = t;
+  //   try { localStorage.setItem('music-progress', JSON.stringify({ i: state.current, t })); } catch (e) { /* private mode */ }
+  // }
 
   // ===== volume =====
   function changeVolume() {
@@ -262,6 +297,9 @@ document.addEventListener('DOMContentLoaded', () => {
     setProgress(DOM.volume, v);
     DOM.volumeDisplay.textContent = v + '%';
     updateVolumeIcon();
+    // remember the level like the current track (his ask 2026-12-09); mute and
+    // the pre-mute recall value stay per-visit, only the slider level persists
+    try { localStorage.setItem('music-volume', String(v)); } catch (e) { /* private mode */ }
   }
 
   function toggleMute() {
@@ -351,11 +389,136 @@ document.addEventListener('DOMContentLoaded', () => {
     data: null,
     raf: 0,
     dying: false,
+    stale: false,     // next waveStart must purge the parked FFT from the old track
     sourceMade: false,
     unsupported: false,
     ok: false,
   };
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // The same spectrum is also drawn on the cover of the currently playing card
+  // (his ask 2026-12-09). ONE canvas is moved onto whichever cover is current,
+  // so the grid carries a single extra canvas rather than 36. The bars take a
+  // tint sampled from the artwork itself (his ask 2026-12-09, second pass): the
+  // cover never follows the theme, so its wave shouldn't either.
+  const coverWave = { canvas: null, g: null, host: null, w: 0, h: 0, color: null };
+
+  // artwork bottom strip → a legible bar colour. Histogram over the strip
+  // (a plain average mixes complementary colours into grey and loses the
+  // artwork's identity), pick the most common hue family, then force enough
+  // saturation and flip lightness against the strip so the bars never sink
+  // into the image. Neutral artwork gets plain white / dark ink.
+  function tintFromArtwork(img) {
+    try {
+      const N = 24;
+      const s = document.createElement('canvas');
+      s.width = s.height = N;
+      const c = s.getContext('2d', { willReadFrequently: true });
+      const sw = img.naturalWidth, sh = img.naturalHeight;
+      // the bars overlay the bottom third — sample exactly that strip
+      const sy = Math.round(sh * 2 / 3);
+      c.drawImage(img, 0, sy, sw, sh - sy, 0, 0, N, N);
+      const d = c.getImageData(0, 0, N, N).data;
+      const bins = new Map();
+      let lum = 0, cnt = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] < 200) continue;
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        lum += (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        cnt++;
+        const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+        if (mx === 0 || (mx - mn) / mx < 0.25) continue;   // grey carries no usable hue
+        const key = ((r >> 5) << 6) | ((g >> 5) << 3) | (b >> 5);
+        let bin = bins.get(key);
+        if (!bin) bins.set(key, bin = { n: 0, r: 0, g: 0, b: 0 });
+        bin.n++; bin.r += r; bin.g += g; bin.b += b;
+      }
+      if (!cnt) return null;
+      let best = null;
+      bins.forEach((bin) => { if (!best || bin.n > best.n) best = bin; });
+      const light = lum / cnt > 0.55;   // bar lightness flips against the strip
+      if (!best || best.n < 6) return light ? 'rgba(72, 78, 92, 0.92)' : 'rgba(255, 255, 255, 0.92)';
+      const r = best.r / best.n / 255, g = best.g / best.n / 255, b = best.b / best.n / 255;
+      const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+      const l = (mx + mn) / 2;
+      const sat = mx === mn ? 0 : (l > 0.5 ? (mx - mn) / (2 - mx - mn) : (mx - mn) / (mx + mn));
+      const dd = mx - mn;
+      let h = 0;
+      if (mx === r) h = ((g - b) / dd + (g < b ? 6 : 0));
+      else if (mx === g) h = (b - r) / dd + 2;
+      else h = (r - g) / dd + 4;
+      h *= 60;
+      // hue from the artwork, then a uniform 30% white lift (his ask 2026-12-09):
+      // every cover's wave reads a touch lighter and calmer, same amount everywhere
+      const S = Math.max(sat, 0.55), L = light ? 0.42 : 0.7;
+      const q = L < 0.5 ? L * (1 + S) : L + S - L * S;
+      const p = 2 * L - q;
+      const hk = h / 360;
+      const hue2rgb = (t) => {
+        if (t < 0) t += 1;
+        if (t > 1) t -= 1;
+        if (t < 1 / 6) return p + (q - p) * 6 * t;
+        if (t < 1 / 2) return q;
+        if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+        return p;
+      };
+      const w = 0.3;
+      const mix = (v) => Math.round((v + (1 - v) * w) * 255);
+      return `rgb(${mix(hue2rgb(hk + 1 / 3))} ${mix(hue2rgb(hk))} ${mix(hue2rgb(hk - 1 / 3))})`;
+    } catch (e) {
+      return null; // unreadable artwork → fall back to the theme accent
+    }
+  }
+
+  function sampleCoverTint(media) {
+    coverWave.color = null;
+    const img = media && media.querySelector('img');
+    if (!img) return;
+    const read = () => {
+      if (coverWave.host !== media) return; // moved on while loading
+      coverWave.color = tintFromArtwork(img);
+    };
+    if (img.complete && img.naturalWidth) read();
+    else img.addEventListener('load', read, { once: true });
+  }
+
+  function ensureCoverWave() {
+    if (!coverWave.canvas) {
+      coverWave.canvas = document.createElement('canvas');
+      coverWave.canvas.className = 'cover-wave';
+      coverWave.canvas.setAttribute('aria-hidden', 'true');
+      coverWave.g = coverWave.canvas.getContext('2d');
+    }
+    return coverWave.canvas;
+  }
+
+  function sizeCoverWave() {
+    const cv = coverWave.canvas;
+    if (!cv || !coverWave.host) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = cv.getBoundingClientRect();
+    cv.width = Math.max(1, Math.round(rect.width * dpr));
+    cv.height = Math.max(1, Math.round(rect.height * dpr));
+    coverWave.g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    coverWave.w = rect.width;
+    coverWave.h = rect.height;
+  }
+
+  // park the canvas on the given cover, or take it off the grid (null)
+  function syncCoverWave(media) {
+    if (!media) {
+      if (coverWave.canvas && coverWave.canvas.parentElement) {
+        coverWave.host = null;
+        coverWave.canvas.parentElement.removeChild(coverWave.canvas);
+      }
+      return;
+    }
+    if (coverWave.host === media) return;
+    coverWave.host = media;
+    media.appendChild(ensureCoverWave());
+    sizeCoverWave();
+    sampleCoverTint(media);
+  }
 
   function sizeWave() {
     if (!wave.ok || !wave.canvas) return;
@@ -392,14 +555,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function clearWave() {
     if (wave.g && wave.canvas) wave.g.clearRect(0, 0, wave.canvas.width, wave.canvas.height);
+    if (coverWave.g && coverWave.canvas) coverWave.g.clearRect(0, 0, coverWave.canvas.width, coverWave.canvas.height);
   }
 
   let waveFrame = 0;
 
-  function drawWave() {
-    wave.analyser.getByteFrequencyData(wave.data);
-    const g = wave.g;
-    const w = wave.w, h = wave.h;
+  // draws the current spectrum into any 2d context — used by the bar strip and
+  // by the playing card's cover (added 2026-12-09). maxH caps how far the bars
+  // may rise (the cover uses a footprint band, see drawWave); tint overrides
+  // the theme accent (the cover passes the artwork-sampled colour).
+  function drawBarsOn(g, w, h, maxH = h, tint = null) {
     g.clearRect(0, 0, w, h);
     const step = Math.max(10, Math.round(w / 56));       // ~1 bar per 10px, never too dense
     const bars = Math.max(8, Math.floor(w / step));
@@ -409,12 +574,9 @@ document.addEventListener('DOMContentLoaded', () => {
       // re-read occasionally so a theme switch is picked up within ~0.5s
       wave.accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#4a9eff';
     }
-    // the band sits on top of the bar, so the strongest colour is at the bottom
-    // (the bar's edge) and it fades out towards the tips of the bars
-    const grad = g.createLinearGradient(0, h, 0, 0);
-    grad.addColorStop(0, wave.accent);
-    grad.addColorStop(1, 'transparent');
-    g.fillStyle = grad;
+    // flat colour, no gradient (his ask 2026-12-09 — both waves use the solid
+    // bottom colour; per-bar alpha still follows the spectrum)
+    g.fillStyle = tint || wave.accent;
     // silence must look like silence: no per-bar minimum height, and bins with no
     // real signal (muted, pre-roll, quiet gaps) are skipped entirely instead of
     // leaving a faint row of stubs along the bar's edge
@@ -426,15 +588,24 @@ document.addEventListener('DOMContentLoaded', () => {
       const v = wave.data[bin] / 255;
       if (v > peak) peak = v;
       if (v < CUTOFF) continue;
-      const bh = Math.min(h, v * v * h * 1.15);
+      const bh = Math.min(maxH, v * v * maxH * 1.15);
       if (bh < 1) continue;
-      g.globalAlpha = 0.35 + v * 0.55;
+      g.globalAlpha = 0.45 + v * 0.55;
       g.fillRect(i * (bw + gap), h - bh, bw, bh); // anchored to the bar edge, grows up
     }
     g.globalAlpha = 1;
+    return peak;
+  }
+
+  function drawWave() {
+    wave.analyser.getByteFrequencyData(wave.data);
+    const peak = drawBarsOn(wave.g, wave.w, wave.h);
+    // on a cover the bars keep to a bottom footprint (~1/3 of the box, his ask
+    // 2026-12-09) so the artwork reads first instead of a full-height blue wall
+    if (coverWave.g && coverWave.host) drawBarsOn(coverWave.g, coverWave.w, coverWave.h, coverWave.h / 3, coverWave.color);
     // fade-out: the analyser's own smoothing settles the bars down over a few frames,
     // so pause ends up looking exactly like muting does instead of snapping blank
-    if (wave.dying && peak < CUTOFF) { wave.dying = false; waveEnd(); }
+    if (wave.dying && peak < 6 / 255) { wave.dying = false; waveEnd(); }
   }
 
   function waveLoop() {
@@ -460,6 +631,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (wave.ac.state !== 'running') return;
     initWave();
     if (!wave.ok) return;
+    if (wave.stale) {
+      wave.stale = false;
+      // the parked FFT still holds the previous track's spectrum; swap instead
+      // of blend for the first moments so no ghost bars flash on the new cover
+      wave.analyser.smoothingTimeConstant = 0;
+      setTimeout(() => { wave.analyser.smoothingTimeConstant = 0.82; }, 80);
+    }
     wave.dying = false;          // a loop still settling from a pause just picks back up
     if (wave.raf) return;
     waveLoop();
@@ -472,7 +650,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (wave.canvas) {
-    window.addEventListener('resize', sizeWave);
+    window.addEventListener('resize', () => { sizeWave(); sizeCoverWave(); });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) waveStop();
       else if (!DOM.audio.paused) waveStart();
@@ -480,12 +658,17 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ===== mode =====
+  function applyMode() {
+    const icon = DOM.modeBtn.querySelector('i');
+    if (state.playMode === 1) buildShuffle(state.current);
+    icon.className = ['fa-solid fa-repeat', 'fa-solid fa-shuffle', 'fa-solid fa-arrow-rotate-right'][state.playMode];
+  }
+
   function toggleMode() {
     state.playMode = (state.playMode + 1) % 3;
-    const icon = DOM.modeBtn.querySelector('i');
-    if (state.playMode === 0) icon.className = 'fa-solid fa-repeat';
-    if (state.playMode === 1) { buildShuffle(state.current); icon.className = 'fa-solid fa-shuffle'; }
-    if (state.playMode === 2) icon.className = 'fa-solid fa-arrow-rotate-right';
+    applyMode();
+    // remember the order mode too (his ask 2026-12-09), like the track/volume
+    try { localStorage.setItem('music-mode', String(state.playMode)); } catch (e) { /* private mode */ }
   }
 
   // ===== events =====
@@ -496,9 +679,16 @@ document.addEventListener('DOMContentLoaded', () => {
   DOM.volume.addEventListener('input', changeVolume);
   DOM.volumeIcon.addEventListener('click', toggleMute);
   DOM.audio.addEventListener('timeupdate', updateProgress);
+  // playhead memory dropped 2026-12-09 (「太麻烦了」):
+  // DOM.audio.addEventListener('timeupdate', () => {
+  //   updateProgress();
+  //   if (Math.abs(DOM.audio.currentTime - savedAt) >= 2.5) saveProgress();
+  // });
+  // DOM.audio.addEventListener('seeked', saveProgress);
   DOM.audio.addEventListener('loadedmetadata', updateDuration);
   DOM.audio.addEventListener('play', () => { updatePlayButton(); waveStart(); });
   DOM.audio.addEventListener('pause', () => { updatePlayButton(); waveStop(true); });
+  // window.addEventListener('pagehide', saveProgress);
   DOM.audio.addEventListener('ended', () => {
     waveStop(true);
     if (state.playMode === 2) { DOM.audio.currentTime = 0; DOM.audio.play(); }
@@ -506,11 +696,17 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ===== play buttons on music cards =====
+  // The whole cover acts as the play button too (his ask 2026-12-09): a click
+  // anywhere on .work-media (img, badge — the FAB keeps its own handler) runs
+  // exactly what the round play button runs.
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('.queue-track');
-    if (!btn) return;
+    const cover = btn ? null : e.target.closest('.music-card .work-media');
+    if (!btn && !cover) return;
     e.preventDefault();
-    const idx = Number(btn.getAttribute('data-index'));
+    const card = (btn || cover).closest('.music-card');
+    const fab = card ? card.querySelector('.queue-track') : null;
+    const idx = fab ? Number(fab.getAttribute('data-index')) : NaN;
     if (isNaN(idx)) return;
     // clicking the current track toggles play/pause instead of restarting
     if (idx === state.current) { togglePlay(); return; }
@@ -560,6 +756,32 @@ document.addEventListener('DOMContentLoaded', () => {
     if (Number.isFinite(saved) && saved >= 0 && saved < state.tracks.length) startIdx = saved;
   } catch (e) { /* storage unavailable — start on the first track */ }
   if (state.tracks.length > 0) loadTrack(startIdx, false);
+  // resume-playhead code dropped 2026-12-09 (「太麻烦了」) — kept for reference:
+  // try {
+  //   const p = JSON.parse(localStorage.getItem('music-progress') || 'null');
+  //   if (p && p.i === startIdx && Number.isFinite(p.t) && p.t > 3) pendingSeek = p.t;
+  // } catch (e) { /* malformed/unavailable — start at 0:00 */ }
+  // if (pendingSeek != null && state.tracks.length > 0) {
+  //   const apply = () => {
+  //     if (DOM.audio.duration && pendingSeek < DOM.audio.duration - 5) DOM.audio.currentTime = pendingSeek;
+  //     pendingSeek = null;
+  //   };
+  //   if (DOM.audio.readyState >= 1) apply();
+  //   else DOM.audio.addEventListener('loadedmetadata', apply, { once: true });
+  // }
+  // restore the last volume the user set (his ask 2026-12-09), same policy as
+  // music-last-track; bounds-checked, whatever the markup default was
+  try {
+    const savedVol = parseInt(localStorage.getItem('music-volume'), 10);
+    if (Number.isFinite(savedVol) && savedVol >= 0 && savedVol <= 100) DOM.volume.value = String(savedVol);
+  } catch (e) { /* storage unavailable — keep the markup default */ }
   changeVolume();
+  // restore the play-order mode as well (his ask 2026-12-09); applyMode also
+  // rebuilds the shuffle queue when shuffle was the saved mode
+  try {
+    const savedMode = parseInt(localStorage.getItem('music-mode'), 10);
+    if (savedMode >= 0 && savedMode <= 2) state.playMode = savedMode;
+  } catch (e) { /* keep sequential */ }
+  applyMode();
   setProgress(DOM.progress, 0);
 });

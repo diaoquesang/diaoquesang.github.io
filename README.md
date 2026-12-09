@@ -19,7 +19,7 @@ _data/
   patents.yml        专利
   software.yml       软著：featured 卡片 / list
   competitions.yml   国际国家级 / 区域省级奖项
-  music.yml          音乐卡片 + 底部播放器歌单（同一份数据驱动）
+  mixtape.yml        Mixtape 卡片 + 底部播放器歌单（同一份数据驱动）
 _includes/           可复用组件（卡片、列表、播放器等）
 _layouts/default.html 页面骨架（侧边栏 + 正文 + 播放器）
 _pages/about.md      纯装配文件：只负责按顺序引入各区块
@@ -33,7 +33,7 @@ images/ music/ pdfs/ 静态资源，路径与原版一致
 - **加一条新闻**：在 `_data/news.yml` 顶部加 `- date: "YYYY.MM"` 和 `text_html: '...'`（HTML 直接写即可）。
 - **新论文（大卡片）**：复制 `_data/publications.yml` 中任意一条 `featured:`，改 `badge / image / title / url / resources / authors_html / venue_html`。`image` 可写站外 URL 或站内相对路径（如 `images/XXX.jpg`）。
 - **新论文（列表行）**：加到对应 `list:`，字段多一个 `highlight`（如 `MICCAI 2026 (Oral)`）。
-- **加一首歌**：在 `_data/music.yml` 的 `tracks:` 追加一项即可——卡片和底部播放器歌单会同步更新，无需改第二处。
+- **加一首歌**：在 `_data/mixtape.yml` 的 `tracks:` 追加一项即可——卡片和底部播放器歌单会同步更新，无需改第二处（mp3 和封面仍放 `music/`、`images/`）。
 - **改配色/字号**：只改 `assets/css/main.css` 顶部 `:root` 里的 CSS 变量；暗色主题在 `[data-theme="dark"]` 中覆盖同名变量。
 
 ## 本地预览（无需 Ruby）

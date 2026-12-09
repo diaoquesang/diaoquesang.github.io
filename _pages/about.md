@@ -133,12 +133,12 @@ kind of entry, so the label lives on each card's italic venue line instead.
 <h1 class="section-title" id="mixtape">🎼 Mixtape</h1>
 
 <div class="music-quote">
-  <h3>{{ site.data.music.quote_html }}</h3>
-  <p class="quote-by">{{ site.data.music.quote_by }}</p>
+  <h3>{{ site.data.mixtape.quote_html }}</h3>
+  <p class="quote-by">{{ site.data.mixtape.quote_by }}</p>
 </div>
 
 <div class="music-grid">
-  {% for t in site.data.music.tracks %}
+  {% for t in site.data.mixtape.tracks %}
     <div class="music-card">
       <div class="work-media">
         <span class="badge">{{ t.badge }}</span>

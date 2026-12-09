@@ -24,5 +24,5 @@
 </div>
 
 <script>window.SITE_BASE = {{ base | default: "" | jsonify }};</script>
-<script id="playlist-data" type="application/json">{{ site.data.music.tracks | jsonify }}</script>
+<script id="playlist-data" type="application/json">{{ site.data.mixtape.tracks | jsonify }}</script>
 <script src="{{ base }}assets/js/music-player.js"></script>

@@ -947,17 +947,19 @@ img { max-width: 100%; }
 }
 
 /* scrubbing the compact bar (his ask 2026-12-10): the hairline stays a flat
-   readout, but a transparent strip above it takes touch/mouse drags and a tap
+   readout, but a transparent strip around it takes touch/mouse drags and a tap
    seeks. touch-action none keeps the page from panning under the finger. The
-   strip is exactly the bar's 10px padding band (his call: 10px, not 16px — a
-   taller strip covered the top 6px of the buttons below the padding). */
+   strip is 10px inside the bar (its padding band — the buttons start exactly
+   there) plus 12px ABOVE the bar, where nothing else lives; 22px total so a
+   finger doesn't have to aim at a 10px sliver (his report 2026-12-10: drags
+   kept missing on the phone). */
 .mini-seek {
   display: none;
   position: absolute;
-  top: 0;
+  top: -12px;
   left: 0;
   right: 0;
-  height: 10px;
+  height: 22px;
   z-index: 3;
   touch-action: none;
   cursor: pointer;

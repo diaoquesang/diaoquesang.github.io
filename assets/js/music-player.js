@@ -745,6 +745,21 @@ document.addEventListener('DOMContentLoaded', () => {
     else next();
   });
 
+  // ===== keyboard: bare Space toggles playback (his ask 2026-12-10) =====
+  // Only Space — ←/→/M were offered and dropped. Skipped while typing, when a
+  // modifier is held and on key repeat. Buttons are NOT exempt: a focused
+  // button would otherwise natively click itself on Space, so Space keeps
+  // meaning play/pause everywhere (his follow-up) and preventDefault kills
+  // both that click and the page scroll.
+  document.addEventListener('keydown', (e) => {
+    if (e.code !== 'Space' && e.key !== ' ') return;
+    if (e.repeat || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+    const t = e.target;
+    if (t && t.closest && t.closest('input, textarea, select, [contenteditable="true"]')) return;
+    e.preventDefault();
+    togglePlay();
+  });
+
   // ===== system media controls (Media Session, added 2026-12-10) =====
   // One API drives hardware media keys, the OS media overlay (Windows SMTC),
   // phone lock screens / notification cards and Bluetooth headsets. Every call

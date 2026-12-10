@@ -29,6 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
     modeBtn: document.getElementById('mode-btn'),
     volumeDisplay: document.getElementById('volume-display'),
     miniProgress: document.getElementById('mini-progress'),
+    miniSeek: document.getElementById('mini-seek'),
   };
 
   if (!DOM.audio) return;
@@ -46,9 +47,11 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   // the compact bar's hairline mirrors the slider; on every size it exists but
-  // only the compact media query displays it (his ask 2026-12-09)
+  // only the compact media query displays it (his ask 2026-12-09). The strip
+  // above it is the touch seek surface, so keep its aria value in step too.
   const setMiniProgress = (percent) => {
     if (DOM.miniProgress) DOM.miniProgress.style.width = percent + '%';
+    if (DOM.miniSeek) DOM.miniSeek.setAttribute('aria-valuenow', String(Math.round(Number(percent) || 0)));
   };
 
   // ===== load playlist from the JSON block =====
@@ -262,13 +265,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   DOM.progress.addEventListener('mousedown', () => { state.isDragging = true; });
 
-  DOM.progress.addEventListener('input', () => {
+  // shared preview for both seek surfaces: the wide slider and the compact
+  // hairline; keeps the hidden slider, the mini line and the time label together
+  function previewSeek(percent) {
     if (!DOM.audio.duration) return;
-    const percent = DOM.progress.value;
     const preview = (percent / 100) * DOM.audio.duration;
     setProgress(DOM.progress, percent);
     setMiniProgress(percent);
     DOM.currentTime.textContent = format(preview);
+  }
+
+  DOM.progress.addEventListener('input', () => {
+    previewSeek(DOM.progress.value);
   });
 
   document.addEventListener('mouseup', () => {
@@ -277,6 +285,44 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!DOM.audio.duration) return;
     DOM.audio.currentTime = (DOM.progress.value / 100) * DOM.audio.duration;
   });
+
+  // ===== compact-bar scrubbing (his ask 2026-12-10) =====
+  // On the narrow layout the slider is hidden, so the 2px hairline gets an
+  // invisible 16px strip: press/tap seeks, drag follows the finger. While the
+  // finger is down the line thickens (see .is-seeking); no knob, no thumb.
+  function percentFromPointer(e) {
+    const r = DOM.miniSeek.getBoundingClientRect();
+    if (!r.width) return null;
+    return Math.min(100, Math.max(0, ((e.clientX - r.left) / r.width) * 100));
+  }
+
+  if (DOM.miniSeek) {
+    DOM.miniSeek.addEventListener('pointerdown', (e) => {
+      if (!DOM.audio.duration) return;
+      e.preventDefault();                     // no text selection / no ghost click
+      state.isDragging = true;                // timeupdate must not fight the finger
+      DOM.miniProgress.classList.add('is-seeking');
+      const pct = percentFromPointer(e);
+      if (pct != null) previewSeek(pct);
+    });
+
+    // tracked on window so a finger that slides off the strip keeps scrubbing
+    window.addEventListener('pointermove', (e) => {
+      if (!state.isDragging) return;
+      const pct = percentFromPointer(e);
+      if (pct != null) previewSeek(pct);
+    });
+
+    const endScrub = () => {
+      if (!state.isDragging) return;
+      state.isDragging = false;
+      DOM.miniProgress.classList.remove('is-seeking');
+      if (!DOM.audio.duration) return;
+      DOM.audio.currentTime = (Number(DOM.progress.value) / 100) * DOM.audio.duration;
+    };
+    window.addEventListener('pointerup', endScrub);
+    window.addEventListener('pointercancel', endScrub);
+  }
 
   // playhead memory tried 2026-12-09 and dropped the same day (「太麻烦了」) —
   // the progress bar deliberately stays per-visit, as before:

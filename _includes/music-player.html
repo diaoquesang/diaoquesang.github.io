@@ -9,6 +9,10 @@
        #progress-bar is hidden, this 2px line sits flush above the bar; it is
        a readout only — no knob, no pointer events -->
   <span id="mini-progress" class="mini-progress" aria-hidden="true"></span>
+  <!-- invisible grabbing strip over the hairline so the compact bar can be
+       scrubbed by touch/drag (his ask 2026-12-10); the line itself stays a
+       flat readout with no knob -->
+  <span id="mini-seek" class="mini-seek" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span>
 
   <div class="player-row">
     <button id="prev-btn" aria-label="Previous"><i class="fa-solid fa-backward-step"></i></button>

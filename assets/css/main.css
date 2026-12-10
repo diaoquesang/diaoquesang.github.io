@@ -943,7 +943,29 @@ img { max-width: 100%; }
   border-radius: 0 2px 2px 0;
   pointer-events: none;
   z-index: 2;
+  transition: height 0.1s ease;
 }
+
+/* scrubbing the compact bar (his ask 2026-12-10): the hairline stays a flat
+   readout, but a transparent strip above it takes touch/mouse drags and a tap
+   seeks. touch-action none keeps the page from panning under the finger. The
+   strip is exactly the bar's 10px padding band (his call: 10px, not 16px — a
+   taller strip covered the top 6px of the buttons below the padding). */
+.mini-seek {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 10px;
+  z-index: 3;
+  touch-action: none;
+  cursor: pointer;
+}
+
+/* while a finger/mouse is down the line thickens in place, like a video
+   scrubber — still no knob */
+.mini-progress.is-seeking { height: 4px; }
 
 .player-row {
   position: relative;
@@ -1130,6 +1152,8 @@ input[type="range"]:focus, input[type="range"]:active { outline: none; box-shado
   #progress-bar, #volume-slider, #current-time, #duration, #volume-display { display: none; }
   /* with the slider gone, the hairline takes over as the progress readout */
   .mini-progress { display: block; }
+  /* ...and its invisible strip becomes the seek control */
+  .mini-seek { display: block; }
   .volume-icon { margin-left: auto; }
   .track-name { flex: 1 1 auto; max-width: none; min-width: 0; }
 

@@ -61,6 +61,9 @@ document.addEventListener('DOMContentLoaded', () => {
     state.tracks = data.map((t) => ({
       name: t.title,
       artist: t.artists || '', // shown in the bar as "title - artist" since 2026-11-21
+      album: t.album || '',
+      // absolute artwork URL for the system media panel (Media Session, 2026-12-10)
+      cover: t.cover ? new URL(prefix + t.cover, document.baseURI).href : '',
       file: new URL(prefix + t.audio, document.baseURI).href, // resolves relative to the page, like the browser would
     }));
   }
@@ -162,6 +165,7 @@ document.addEventListener('DOMContentLoaded', () => {
     DOM.audio.load();
     // was: DOM.name.textContent = t.name; — now "歌名 - 作者"
     showBarName(t.artist ? t.name + ' - ' + t.artist : t.name);
+    syncMediaMetadata(t);
     if (autoPlay) DOM.audio.play().catch(() => {});
     updatePlayButton();
   }
@@ -695,6 +699,81 @@ document.addEventListener('DOMContentLoaded', () => {
     else next();
   });
 
+  // ===== system media controls (Media Session, added 2026-12-10) =====
+  // One API drives hardware media keys, the OS media overlay (Windows SMTC),
+  // phone lock screens / notification cards and Bluetooth headsets. Every call
+  // is optional: without navigator.mediaSession this block is a no-op.
+  let lastPosSync = 0;
+
+  function syncMediaMetadata(t) {
+    if (!('mediaSession' in navigator) || typeof MediaMetadata !== 'function') return;
+    const artwork = [];
+    if (t.cover) {
+      const type = /\.jpe?g$/i.test(t.cover) ? 'image/jpeg' : 'image/png';
+      artwork.push({ src: t.cover, sizes: '512x512', type });
+    }
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: t.name,
+        artist: t.artist,
+        album: t.album,
+        artwork,
+      });
+    } catch (e) { /* older engines reject the constructor — keys still work */ }
+  }
+
+  function syncMediaPosition() {
+    if (!('mediaSession' in navigator) || !navigator.mediaSession.setPositionState) return;
+    const d = DOM.audio.duration;
+    // Chromium throws InvalidStateError on a missing/zero duration or a
+    // position past it, so guard here instead of trusting the callers
+    if (!Number.isFinite(d) || d <= 0) return;
+    try {
+      navigator.mediaSession.setPositionState({
+        duration: d,
+        position: Math.min(DOM.audio.currentTime, d),
+        playbackRate: DOM.audio.playbackRate,
+      });
+    } catch (e) { /* ignore */ }
+  }
+
+  function initMediaSession() {
+    if (!('mediaSession' in navigator)) return;
+    const ms = navigator.mediaSession;
+    const seekBy = (dt) => {
+      const d = DOM.audio.duration;
+      if (!Number.isFinite(d)) return;
+      DOM.audio.currentTime = Math.min(d, Math.max(0, DOM.audio.currentTime + dt));
+    };
+    // reuses the bar's own actions, so shuffle/repeat semantics stay identical
+    const handlers = {
+      play: softPlay,
+      pause: softPause,
+      previoustrack: prev,
+      nexttrack: next,
+      seekbackward: () => seekBy(-10),
+      seekforward: () => seekBy(10),
+      seekto: (e) => {
+        if (e && Number.isFinite(e.seekTime)) DOM.audio.currentTime = e.seekTime;
+      },
+    };
+    for (const [action, fn] of Object.entries(handlers)) {
+      // some engines (Safari) throw for actions they don't support — skip those
+      try { ms.setActionHandler(action, fn); } catch (e) { /* action unavailable */ }
+    }
+    ms.playbackState = DOM.audio.paused ? 'paused' : 'playing';
+    DOM.audio.addEventListener('play', () => { ms.playbackState = 'playing'; syncMediaPosition(); });
+    DOM.audio.addEventListener('pause', () => { ms.playbackState = 'paused'; syncMediaPosition(); });
+    DOM.audio.addEventListener('seeked', syncMediaPosition);
+    DOM.audio.addEventListener('timeupdate', () => {
+      // the lock-screen scrubber is coarse; once a second is plenty
+      const now = Date.now();
+      if (now - lastPosSync < 1000) return;
+      lastPosSync = now;
+      syncMediaPosition();
+    });
+  }
+
   // ===== play buttons on music cards =====
   // The whole cover acts as the play button too (his ask 2026-12-09): a click
   // anywhere on .work-media (img, badge — the FAB keeps its own handler) runs
@@ -783,5 +862,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (savedMode >= 0 && savedMode <= 2) state.playMode = savedMode;
   } catch (e) { /* keep sequential */ }
   applyMode();
+  initMediaSession();
   setProgress(DOM.progress, 0);
 });

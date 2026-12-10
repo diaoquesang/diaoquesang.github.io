@@ -864,7 +864,13 @@ img { max-width: 100%; }
    The ring follows the COVER only — hovering the title/authors below leaves it
    off, hence :hover on .work-media, not on .music-card. (The cover itself is a
    play button since 2026-12-09 — it runs the FAB's logic — hence the pointer.) */
-.music-card .work-media { cursor: pointer; }
+.music-card .work-media {
+  cursor: pointer;
+  overflow: hidden;
+  /* the frame's own ratio: while the img resizes on hover the box must not
+     grow with it (it used to take its height from the img) */
+  aspect-ratio: 5 / 3;
+}
 .music-card .work-media::after {
   content: "";
   position: absolute;
@@ -881,6 +887,28 @@ img { max-width: 100%; }
 .music-card .work-media:hover .play-fab {
   transform: scale(1.12);
   opacity: 1;
+}
+/* artwork zoom on hover (his ask 2026-12-10): the frame keeps its footprint,
+   only the picture inside grows. Music covers only — paper/software teasers
+   are object-fit:contain figures that must never crop, so they stay static.
+   The img BOX is resized rather than transform-scaled: a scale() animation is
+   compositor-resampled mid-flight (looked soft, and its end snap could differ
+   from the resting raster — his report). Resizing repaints at the true size
+   every frame, so the last frame IS the final state. */
+.music-card .work-media img {
+  position: relative;
+  top: 0;
+  left: 0;
+  /* the global img{max-width:100%} would clamp the hover growth to no width
+     change; both states stay under this, so it never binds mid-transition */
+  max-width: 106%;
+  transition: width 0.35s ease, height 0.35s ease, top 0.35s ease, left 0.35s ease;
+}
+.music-card .work-media:hover img {
+  width: 106%;
+  height: 106%;
+  top: -3%;
+  left: -3%;
 }
 /* the sound wave also plays on the cover of the current track (his ask
    2026-12-09): music-player.js moves one canvas onto the playing card's

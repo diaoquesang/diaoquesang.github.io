@@ -944,7 +944,11 @@ img { max-width: 100%; }
 #wave-canvas {
   position: absolute;
   left: 0;
-  right: 0;
+  /* width must be explicit: with only left/right + a fixed height, a canvas
+     sizes itself from its intrinsic 2:1 ratio (30px tall → 60px wide), and
+     vivo's browser resolved that box to 0 — no 音浪 there while Chrome showed
+     the 60px cluster. Same 60px look kept (his choice 2026-12-10). */
+  width: 60px;
   bottom: 100%;
   height: 30px;
   z-index: 0;

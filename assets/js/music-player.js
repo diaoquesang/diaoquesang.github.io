@@ -693,6 +693,24 @@ document.addEventListener('DOMContentLoaded', () => {
     waveLoop();
   }
 
+  // Unlock the AudioContext on the first real gesture. Some stricter Chromium
+  // shells (vivo's built-in browser — his report 2026-12-10: no 音浪 there,
+  // Chrome fine) only start a context created/resumed inside a DOM gesture
+  // handler, not one created from the later 'play' event; Chrome is lenient.
+  // Creating it here is silent: the audio element is only routed into the
+  // graph later, and only once the context actually runs (see initWave).
+  function unlockWaveContext() {
+    if (!wave.canvas || wave.unsupported || reduceMotion.matches) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { wave.unsupported = true; return; }
+    try {
+      if (!wave.ac) wave.ac = new AC();
+      if (wave.ac.state === 'suspended') wave.ac.resume().catch(() => {});
+    } catch (e) { /* waveStart stays the fallback path */ }
+  }
+  document.addEventListener('pointerdown', unlockWaveContext, { passive: true });
+  document.addEventListener('keydown', unlockWaveContext, { passive: true });
+
   function waveStop(fadeOut) {
     if (fadeOut && wave.raf && !reduceMotion.matches) { wave.dying = true; return; }
     wave.dying = false;

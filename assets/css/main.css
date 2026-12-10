@@ -961,6 +961,12 @@ img { max-width: 100%; }
   z-index: 3;
   touch-action: none;
   cursor: pointer;
+  /* Android/iOS paint their default tap highlight over the whole (invisible)
+     strip — a 10px band flash that reads as a phantom bar (his report
+     2026-12-10). Kill it here; the only touch feedback is the 4px line. */
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 /* while a finger/mouse is down the line thickens in place, like a video

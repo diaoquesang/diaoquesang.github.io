@@ -6,7 +6,6 @@ redirect_from:
   - /about/
   - /about.html
 ---
-<img width="380" height="82" alt="image" src="https://github.com/user-attachments/assets/310d9c84-639f-4846-9959-e38ca8f71fef" />
 
 {% assign base = page.base %}
 

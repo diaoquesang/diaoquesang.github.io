@@ -4,6 +4,8 @@
 # official conference page (URLs supplied by him); the place line stays plain.
 
 list:
+  - date: "2026.12"
+    text_html: '<a href="https://mm.sciconf.cn/cn/minisite/index/42898">2026 Qianjiang Transvascular Implantation Devices Innovation Forum (QITID 2026)</a>, Hangzhou, China'
   - date: "2026.11"
     text_html: '<a href="https://conf.ccf.org.cn/web/api/m1546890143594582016178884895006.action">The 4th CCF Digital Medicine Symposium (DMS 2026)</a>, Hangzhou, China'
   - date: "2026.01"

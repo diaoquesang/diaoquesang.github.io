@@ -41,6 +41,12 @@
 <link rel="apple-touch-icon" sizes="180x180" href="{{ base }}images/apple-touch-icon.png">
 <link rel="icon" type="image/jpeg" href="{{ base }}images/favicon-cat.jpg">
 <meta name="theme-color" content="#2f6fed">
+<!-- installable web app (PWA, his ask 2026-12-16): manifest only, no service
+     worker on purpose — no stale-cache layers to fight after every push. With
+     display:standalone the installed icon opens without browser chrome, which
+     pairs with the existing Media Session playback. Icons are the pre-existing
+     Android Chrome set (192/512) from the original site. -->
+<link rel="manifest" href="{{ base }}manifest.webmanifest">
 
 <!-- Font Awesome 6 (same CDN as the original site) -->
 <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">

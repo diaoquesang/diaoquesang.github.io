@@ -30,6 +30,33 @@
 <meta name="twitter:description" content="{{ site.description }}">
 <meta name="twitter:image" content="https://diaoquesang.github.io/images/og-card.png">
 
+<!-- structured data (his ask 2026-12-16): schema.org Person so Google / Bing
+     tie this page to the name, affiliation and the profile links. Everything
+     is derived: affiliation reuses site.description (same source as sidebar +
+     og:description), sameAs is built from _data/social.yml (any http(s) entry;
+     mailto is skipped). Only the url/image are absolute, like the OG block. -->
+{% assign same_as = "" | split: "" %}
+{% for s in site.data.social %}
+  {% if s.url contains "http" %}
+    {% assign same_as = same_as | push: s.url %}
+  {% endif %}
+{% endfor %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": {{ site.author.name | jsonify }},
+  "url": "https://diaoquesang.github.io/",
+  "image": "https://diaoquesang.github.io/images/avatar.jpg",
+  "description": {{ site.author.bio | jsonify }},
+  "affiliation": {
+    "@type": "Organization",
+    "name": {{ site.description | jsonify }}
+  },
+  "sameAs": {{ same_as | jsonify }}
+}
+</script>
+
 {% if site.google_site_verification %}
   <meta name="google-site-verification" content="{{ site.google_site_verification }}">
 {% endif %}

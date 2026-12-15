@@ -9,6 +9,27 @@
 <meta name="description" content="{{ site.description }}">
 <meta name="author" content="{{ site.author.name }}">
 
+<!-- share card (his ask 2026-12-16): Open Graph for QQ / Telegram / Discord /
+     X / Slack link previews + Twitter card. The image and URL must be absolute
+     (the site lives at this fixed domain and _config.yml sets no site.url).
+     og:description deliberately reuses site.description — the same value the
+     sidebar shows as the affiliation line — so changing employer in
+     _config.yml updates the sidebar, the search snippet and the share card at
+     once. Card artwork: images/og-card.png (1200x630, regenerated from
+     tools/og-card.html via headless Edge). -->
+<meta property="og:type" content="profile">
+<meta property="og:site_name" content="{{ site.title }}">
+<meta property="og:title" content="{{ site.title }}">
+<meta property="og:description" content="{{ site.description }}">
+<meta property="og:url" content="https://diaoquesang.github.io/">
+<meta property="og:image" content="https://diaoquesang.github.io/images/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ site.title }}">
+<meta name="twitter:description" content="{{ site.description }}">
+<meta name="twitter:image" content="https://diaoquesang.github.io/images/og-card.png">
+
 {% if site.google_site_verification %}
   <meta name="google-site-verification" content="{{ site.google_site_verification }}">
 {% endif %}

@@ -17,7 +17,7 @@ redirect_from:
 
 <div class="badge-row">
   {% for b in site.data.about.badges %}
-    <a href="{{ b.link }}" target="_blank" rel="noopener"><img src="{{ b.src }}" alt="{{ b.alt }}" loading="lazy"></a>
+    <a class="stat-badge" href="{{ b.link }}" target="_blank" rel="noopener" data-key="{{ b.key }}" data-api="{{ b.api | escape }}"><i class="{{ b.icon }}" aria-hidden="true"></i><span class="stat-label">{{ b.label }}</span> <span class="stat-value"></span></a>
   {% endfor %}
 </div>
 

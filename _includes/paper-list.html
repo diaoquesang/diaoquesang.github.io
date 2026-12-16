@@ -7,7 +7,15 @@
           <span class="highlight">{{ item.highlight }}</span>
           <a class="paper-title" href="{{ item.url }}">{{ item.title }}</a>
           {% for r in item.resources %}
-            <a class="res-link" href="{{ r.url }}" target="_blank" rel="noopener">[{{ r.label }}]</a>
+            {% assign rl = r.label | downcase %}
+            {% if rl contains "code" %}{% assign ri = "fa-solid fa-code" %}
+            {% elsif rl contains "page" %}{% assign ri = "fa-solid fa-globe" %}
+            {% elsif rl contains "survey" %}{% assign ri = "fa-solid fa-book-open" %}
+            {% elsif rl contains "poster" %}{% assign ri = "fa-solid fa-image" %}
+            {% elsif rl contains "graph" %}{% assign ri = "fa-solid fa-chart-line" %}
+            {% elsif rl contains "dataset" %}{% assign ri = "fa-solid fa-database" %}
+            {% else %}{% assign ri = "fa-solid fa-link" %}{% endif %}
+            <a class="res-link" href="{{ r.url }}" target="_blank" rel="noopener"><i class="{{ ri }}" aria-hidden="true"></i>{{ r.label | split: " " | last }}</a>
           {% endfor %}
         </div>
         <div class="paper-authors">{{ item.authors_html }}</div>

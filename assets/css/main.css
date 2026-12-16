@@ -332,7 +332,61 @@ img { max-width: 100%; }
   margin: 18px 0 8px;
 }
 
+/* old external shields/visitorbadge images replaced by local pills on
+   2026-12-16 (his ask: unify citations/stars/followers/visitors with the
+   resource badges in one homepage style):
 .badge-row img { height: 20px; }
+ */
+
+/* one pill language for the stat badges row (citations / stars / followers /
+   visitors) and the publication resource badges (code / page / survey / …):
+   same tinted chip as .entry-role / .jnl-chip — accent-soft fill, accent-ink
+   text, no resting border, transparent ring that lights up on hover */
+.stat-badge,
+.res-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px 3px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  vertical-align: middle;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.stat-badge:hover,
+.res-link:hover {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+.stat-badge:focus-visible,
+.res-link:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+.stat-badge i,
+.res-link i {
+  font-size: 11px;
+  color: var(--accent-ink);
+  opacity: 0.8;
+  transition: color 0.15s ease;
+}
+.stat-badge:hover i,
+.res-link:hover i { color: var(--accent-ink); opacity: 1; }
+.stat-badge .stat-value {
+  color: var(--accent-ink);
+  font-variant-numeric: tabular-nums;
+  transition: color 0.15s ease;
+}
+.stat-badge:hover .stat-value { color: var(--accent-ink); }
+.stat-badge .stat-value:empty { display: none; }
+.res-link { margin-left: 3px; }
 
 /* ---------- education / experience rows ---------- */
 /* old banner rows (.timeline-row/.timeline-logo/.timeline-text) replaced by
@@ -571,12 +625,15 @@ img { max-width: 100%; }
 .work-title a { color: var(--text); }
 .work-title a:hover { color: var(--accent); text-decoration: none; }
 
+/* pre-2026-12-16 plain bracketed resource links; unified pill rules now live
+   next to .badge-row above (.stat-badge, .res-link shared block):
 .res-link {
   font-size: 13px;
   white-space: nowrap;
   margin-left: 4px;
   color: var(--accent);
 }
+ */
 
 .work-authors {
   margin: 4px 0;
@@ -1377,6 +1434,31 @@ input[type="range"]:focus, input[type="range"]:active { outline: none; box-shado
    click opens the lightbox (his pick 2026-12-16; no layout shift, no hover UI) */
 .date-list li { position: relative; }
 .photo-chip {
+  /* unified with .stat-badge / .res-link (2026-12-16): accent-soft pill,
+     accent-ink text, transparent ring that lights up on hover */
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 8px;
+  padding: 2px 10px 3px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  vertical-align: middle;
+  cursor: zoom-in;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.photo-chip:hover { border-color: var(--accent); color: var(--accent-ink); }
+.photo-chip:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.photo-chip i { font-size: 11px; color: var(--accent-ink); opacity: 0.8; transition: opacity 0.15s ease; }
+.photo-chip:hover i { opacity: 1; }
+/* pre-2026-12-16 neutral bordered chip, kept for reference:
+.photo-chip {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -1396,6 +1478,7 @@ input[type="range"]:focus, input[type="range"]:active { outline: none; box-shado
 .photo-chip:hover { border-color: var(--accent); color: var(--accent-ink); }
 .photo-chip:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 .photo-chip i { font-size: 11px; }
+ */
 
 /* thumbnail popover shown while a photo chip is hovered/focused */
 .photo-pop {

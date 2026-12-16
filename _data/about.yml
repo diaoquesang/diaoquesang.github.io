@@ -15,17 +15,31 @@ paragraphs:
   - >-
     📫 How to reach me: [diaoquesang@gmail.com](mailto:diaoquesang@gmail.com).
 
-# Stat badges row. src / link copied from the original site.
+# Stat badges row — rendered as local pills matching the page's badge style
+# (his ask 2026-12-16; previously four mismatched external badge images).
+# Each pill's number is fetched at load time from its JSON API (assets/js/
+# badges.js) and stays hidden if the request fails; the icon + label still link
+# out. Sources: citations = google-scholar-stats branch via shields endpoint;
+# stars / followers = shields GitHub JSON; visitors = the existing visitorbadge
+# counter, read through shields' dynamic XML badge so it keeps counting.
 badges:
-  - alt: "Citations"
-    src: "https://img.shields.io/endpoint?url=https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2Fdiaoquesang%2Fdiaoquesang.github.io%40google-scholar-stats%2Fgs_data_shieldsio.json&logo=Google%20Scholar&labelColor=f6f6f6&color=9cf&style=flat&label=Citations"
+  - key: "citations"
+    label: "Citations"
+    icon: "fa-solid fa-graduation-cap"
     link: "https://scholar.google.com/citations?user=4anytcgAAAAJ&hl=zh-CN"
-  - alt: "GitHub User's stars"
-    src: "https://img.shields.io/github/stars/diaoquesang"
+    api: "https://img.shields.io/endpoint.json?url=https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2Fdiaoquesang%2Fdiaoquesang.github.io%40google-scholar-stats%2Fgs_data_shieldsio.json"
+  - key: "stars"
+    label: "Stars"
+    icon: "fa-solid fa-star"
     link: "https://github.com/diaoquesang"
-  - alt: "GitHub followers"
-    src: "https://img.shields.io/github/followers/diaoquesang"
+    api: "https://img.shields.io/github/stars/diaoquesang.json"
+  - key: "followers"
+    label: "Followers"
+    icon: "fa-solid fa-user-group"
     link: "https://github.com/diaoquesang"
-  - alt: "Visitors"
-    src: "https://api.visitorbadge.io/api/visitors?path=diaoquesang&countColor=%23263759&style=flat&labelStyle=none"
+    api: "https://img.shields.io/github/followers/diaoquesang.json"
+  - key: "visitors"
+    label: "Visitors"
+    icon: "fa-solid fa-eye"
     link: "https://visitorbadge.io/status?path=diaoquesang"
+    api: "https://img.shields.io/badge/dynamic/xml.json?url=https%3A%2F%2Fapi.visitorbadge.io%2Fapi%2Fvisitors%3Fpath%3Ddiaoquesang%26countColor%3D%2523263759%26style%3Dflat%26labelStyle%3Dnone&query=substring-after(%2F%2F*%5Blocal-name()%3D'title'%5D%2Ftext()%2C%20'%3A%20')&label=Visitors"

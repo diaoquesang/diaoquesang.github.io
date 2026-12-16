@@ -1,0 +1,39 @@
+{% comment %}Activities map (his ask 2026-12-16): offline SVG world outline with one
+pin per city (pins with identical lat/lng collapse into one, tooltip lists all
+visits there). Data comes from _data/activities.yml: lat / lng / short / city.
+Land outline lives in world-land-path.html (generated, do not hand-edit).
+Projection: x% = (lng+180)/360, y% = (84-lat)/142 — matches the SVG viewBox.{% endcomment %}
+{% assign items = include.items %}
+<div class="activities-map" id="activities-map" aria-label="Map of activity locations">
+  <svg class="activities-map-svg" viewBox="0 0 360 142" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+    <path d="{% include world-land-path.html %}"></path>
+  </svg>
+  <div class="activities-map-pins">
+    {% for item in items %}
+      {% if item.lat and item.lng %}
+        {% assign prev = items | slice: 0, forloop.index0 %}
+        {% assign is_first = true %}
+        {% for o in prev %}
+          {% if o.lat == item.lat and o.lng == item.lng %}{% assign is_first = false %}{% endif %}
+        {% endfor %}
+        {% if is_first %}
+          {% assign px = item.lng | plus: 180.0 | times: 100.0 | divided_by: 360.0 %}
+          {% assign py = 84.0 | minus: item.lat | times: 100.0 | divided_by: 142.0 %}
+          <button type="button" class="map-pin" style="left: {{ px }}%; top: {{ py }}%; --pin-z: {{ forloop.rindex }};" data-coord="{{ item.lat }},{{ item.lng }}" aria-label="{{ item.place | default: item.city }}" aria-describedby="map-tip-{{ forloop.index }}">
+            <span class="map-pin-dot" aria-hidden="true"></span>
+            <span class="map-pin-tip" id="map-tip-{{ forloop.index }}">
+              <span class="map-pin-tip-inner">
+              <strong>{{ item.place | default: item.city }}{% if item.flag %} <img class="map-tip-flag" src="{{ base }}images/flags/{{ item.flag }}.svg" alt="" loading="lazy">{% endif %}</strong>
+              {% for m in items %}
+                {% if m.lat == item.lat and m.lng == item.lng %}
+                  <span class="map-tip-line" tabindex="0" data-activity-idx="{{ forloop.index0 }}"><i>{{ m.date }}</i><span class="map-tip-name">{{ m.abbr | default: m.name | default: m.date }}</span></span>
+                {% endif %}
+              {% endfor %}
+              </span>
+            </span>
+          </button>
+        {% endif %}
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>

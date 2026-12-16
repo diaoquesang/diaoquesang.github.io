@@ -1212,3 +1212,304 @@ input[type="range"]:focus, input[type="range"]:active { outline: none; box-shado
   color: var(--muted);
   text-align: center;
 }
+
+/* =====================================================================
+   Activities map (his ask 2026-12-16)
+   Map is an offline SVG world outline (viewBox 0 0 360 142, lat 84..-58);
+   pins are absolutely positioned by percentage so they track the SVG at any
+   width. Same card chrome as the rest of the page.
+   ===================================================================== */
+.activities-map {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 360 / 142;
+  margin: 14px 0 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: visible; /* let pin tooltips escape the card edges */
+  box-shadow: var(--shadow);
+}
+.activities-map-svg { display: block; width: 100%; height: 100%; }
+.activities-map-svg path { fill: #dde3ee; transition: fill 0.25s ease; }
+[data-theme="dark"] .activities-map-svg path { fill: #1f2735; }
+
+.activities-map-pins { position: absolute; inset: 0; }
+
+.map-pin {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  z-index: var(--pin-z, 0); /* higher = newer latest activity, so newest paints on top */
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.map-pin-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 5px var(--accent-soft);
+  transform: translate(-50%, -50%);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.map-pin:focus-visible .map-pin-dot,
+.map-pin:has(.map-tip-line:focus-visible) .map-pin-dot,
+.map-pin.hover .map-pin-dot,
+.map-pin.open .map-pin-dot {
+  transform: translate(-50%, -50%) scale(1.25);
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 7px var(--accent-soft);
+}
+.map-pin:focus-visible { outline: none; }
+/* hovered (.hover is set by JS — nearest pin wins when hit boxes overlap) /
+   open pin paints above sibling pins, so its tooltip is never crossed by a
+   nearby pin dot */
+.map-pin:focus-visible, .map-pin:has(.map-tip-line:focus-visible), .map-pin.hover, .map-pin.open { z-index: 100; }
+
+.map-pin-tip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 4px);
+  transform: translateX(-50%) translateY(3px);
+  width: max-content;
+  max-width: min(240px, 72vw); /* long full names wrap instead of stretching */
+  text-align: left;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+  z-index: 4;
+  /* shadow follows the box + caret as one silhouette (box-shadow can't) */
+  filter: drop-shadow(0 2px 4px rgba(16, 24, 40, 0.07)) drop-shadow(0 10px 28px rgba(16, 24, 40, 0.12));
+}
+[data-theme="dark"] .map-pin-tip {
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45)) drop-shadow(0 10px 28px rgba(0, 0, 0, 0.5));
+}
+/* caret lives on the outer tip (outside the scroll container) so overflow-y
+   can't clip it; it shares the box's surface + border so the seam disappears */
+.map-pin-tip::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 8px;
+  height: 8px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  transform: translateX(-50%) rotate(45deg);
+}
+.map-pin-tip-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  box-sizing: border-box;
+  width: 100%;
+  max-height: min(160px, 40vh); /* many visits -> scroll inside the tip */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 7px 10px 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text);
+  white-space: normal;
+}
+.map-pin-tip-inner::-webkit-scrollbar { width: 6px; }
+.map-pin-tip-inner::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+.map-pin-tip-inner > * { flex-shrink: 0; } /* keep line height intact so overflow scrolls instead of squashing */
+.map-pin-tip strong { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 1px; }
+/* date + name on a two-column grid: if a long name wraps, continuation lines
+   line up under the name, not under the date (his ask 2026-12-16) */
+.map-tip-line { display: flex; align-items: baseline; gap: 5px; }
+/* tiny flag after the place name in a map tooltip (flag emoji don't render on
+   Windows, so the yml stores a country code and we ship local SVGs) */
+.map-tip-flag {
+  display: inline-block;
+  width: 1.25em;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  vertical-align: middle;
+  margin-left: 2px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+.map-tip-line i { flex: none; font-style: italic; color: var(--muted); }
+.map-tip-line:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 1px; border-radius: 4px; }
+.map-tip-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.map-pin:focus-visible .map-pin-tip,
+.map-pin:has(.map-tip-line:focus-visible) .map-pin-tip,
+.map-pin.hover .map-pin-tip,
+.map-pin.open .map-pin-tip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+  pointer-events: auto; /* so the list can be scrolled when it overflows */
+}
+/* row-driven hover shows only the hovered meeting, not every visit to that city */
+.map-pin.single .map-tip-line { display: none; }
+.map-pin.single .map-tip-line.active { display: flex; }
+/* pins near the left/right edge flip the tooltip inward so it never leaves the card */
+.map-pin.tip-right .map-pin-tip { left: 0; transform: translateY(3px); }
+.map-pin.tip-right:focus-visible .map-pin-tip,
+.map-pin.tip-right:has(.map-tip-line:focus-visible) .map-pin-tip,
+.map-pin.tip-right.hover .map-pin-tip,
+.map-pin.tip-right.open .map-pin-tip { transform: translateY(0); }
+.map-pin.tip-left .map-pin-tip { left: auto; right: 0; transform: translateY(3px); }
+.map-pin.tip-left:focus-visible .map-pin-tip,
+.map-pin.tip-left:has(.map-tip-line:focus-visible) .map-pin-tip,
+.map-pin.tip-left.hover .map-pin-tip,
+.map-pin.tip-left.open .map-pin-tip { transform: translateY(0); }
+
+/* photo chip at the end of an activity row: small muted camera icon + count,
+   click opens the lightbox (his pick 2026-12-16; no layout shift, no hover UI) */
+.date-list li { position: relative; }
+.photo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  padding: 1px 8px 2px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.5;
+  vertical-align: middle;
+  cursor: zoom-in;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.photo-chip:hover { border-color: var(--accent); color: var(--accent-ink); }
+.photo-chip:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.photo-chip i { font-size: 11px; }
+
+/* thumbnail popover shown while a photo chip is hovered/focused */
+.photo-pop {
+  position: fixed;
+  z-index: 350; /* above page chrome, below the lightbox (400) */
+  display: flex;
+  gap: 6px;
+  max-width: calc(100vw - 16px);
+  padding: 5px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-hover);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.15s ease, visibility 0.15s ease;
+}
+.photo-pop.open { opacity: 1; visibility: visible; pointer-events: auto; }
+.photo-pop-thumb {
+  flex: none;
+  width: 72px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface-2);
+  cursor: zoom-in;
+  transition: border-color 0.15s ease;
+}
+.photo-pop-thumb:hover { border-color: var(--accent); }
+.photo-pop-thumb:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.photo-pop-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* shared lightbox (built by assets/js/activities.js) */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 400; /* above player bar (250) and sidebar (300) */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(8, 10, 14, 0.88);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+.lightbox.open { opacity: 1; visibility: visible; }
+.lightbox img {
+  max-width: min(92vw, 1200px);
+  max-height: 82vh;
+  object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.55);
+  background: #000;
+}
+.lightbox-btn {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 50%;
+  background: rgba(15, 18, 24, 0.65);
+  color: #fff;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.lightbox-btn:hover { background: rgba(47, 111, 237, 0.75); border-color: transparent; }
+.lightbox-btn:focus-visible { outline: 2px solid #9dbcff; outline-offset: 2px; }
+.lightbox-close { top: 18px; right: 18px; }
+.lightbox-prev { left: 18px; top: 50%; transform: translateY(-50%); }
+.lightbox-next { right: 18px; top: 50%; transform: translateY(-50%); }
+.lightbox-none .lightbox-prev,
+.lightbox-none .lightbox-next { display: none; }
+/* thumbnail filmstrip at the bottom of the lightbox (2+ photos) */
+.lightbox-thumbs {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  max-width: 86vw;
+  padding: 6px;
+  border-radius: 12px;
+  background: rgba(15, 18, 24, 0.6);
+  overflow-x: auto;
+}
+.lightbox-thumb {
+  flex: none;
+  width: 64px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #000;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 0.15s ease, border-color 0.15s ease;
+}
+.lightbox-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lightbox-thumb:hover { opacity: 0.85; }
+.lightbox-thumb.active { opacity: 1; border-color: var(--accent); }
+.lightbox-thumb:focus-visible { outline: 2px solid #9dbcff; outline-offset: 2px; }
+
+@media (max-width: 640px) {
+  .map-pin-tip { font-size: 12px; }
+}
+

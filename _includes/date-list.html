@@ -2,10 +2,35 @@
 <div class="scroll-box">
   <ul class="date-list">
     {% for item in include.items %}
-      <li>
+      <li{% if item.lat and item.lng %} data-latlng="{{ item.lat }},{{ item.lng }}" data-activity-idx="{{ forloop.index0 }}"{% endif %}>
         <span class="item-date">{{ item.date }}:&nbsp;</span>
         <span class="item-body">
-          {{ item.text_html }}
+          {% comment %}Structured title (activities, his ask 2026-12-16): assembled
+          from name + abbr + url + place, e.g. "… Forum (QITID 2026), Hangzhou,
+          China". Lists that still supply a pre-built text_html fall through.{% endcomment %}
+          {% if item.name %}
+            {% comment %}Liquid treats "" as truthy — test explicitly, otherwise an
+            empty abbr renders "()" after the name.{% endcomment %}
+            {% if item.url %}<a href="{{ item.url }}">{{ item.name }}{% if item.abbr and item.abbr != "" %} ({{ item.abbr }}){% endif %}</a>{% else %}{{ item.name }}{% if item.abbr and item.abbr != "" %} ({{ item.abbr }}){% endif %}{% endif %}{% if item.place %}, {{ item.place }}{% endif %}
+          {% else %}
+            {{ item.text_html }}
+          {% endif %}
+          {% comment %}Optional photo chip (activities): a small icon + count at
+          the end of the title; clicking opens the shared lightbox in
+          assets/js/activities.js. Hidden data span carries src/caption.{% endcomment %}
+          {% if item.photos %}
+            <span class="photo-set">
+              <button type="button" class="photo-chip" aria-label="View {{ item.photos | size }} photo{% if item.photos.size > 1 %}s{% endif %}">
+                <i class="fa-solid fa-images" aria-hidden="true"></i><span>{{ item.photos | size }}</span>
+              </button>
+              <span class="photo-data" hidden>
+                {% for p in item.photos %}
+                  {% if p.src %}{% assign p_src = p.src %}{% assign p_cap = p.caption %}{% else %}{% assign p_src = p %}{% assign p_cap = "" %}{% endif %}
+                  <span data-src="{{ base }}{{ p_src }}" data-caption="{{ p_cap | escape }}"></span>
+                {% endfor %}
+              </span>
+            </span>
+          {% endif %}
           {% comment %}Optional author line (patents / software lists), same role as a
           card's .work-authors — sits between the entry text and the venue line.{% endcomment %}
           {% if item.authors_html %}<span class="item-authors">{{ item.authors_html }}</span>{% endif %}

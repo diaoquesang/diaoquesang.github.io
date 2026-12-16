@@ -128,6 +128,8 @@ kind of entry, so the label lives on each card's italic venue line instead.
 
 <h1 class="section-title" id="activities">🗓️ Activities</h1>
 
+{% include activities-map.html items=site.data.activities.list %}
+
 {% include date-list.html items=site.data.activities.list %}
 
 <h1 class="section-title" id="mixtape">🎼 Mixtape</h1>
@@ -147,7 +149,10 @@ kind of entry, so the label lives on each card's italic venue line instead.
       </div>
       <div class="work-body">
         <h3 class="work-title">
+          {% comment %} B站链接 removed on request 2026-12-09 — title is plain text:
           <a href="{{ t.url }}" target="_blank" rel="noopener">{{ t.title }}</a>
+          {% endcomment %}
+          {{ t.title }}
         </h3>
         <p class="work-authors">{{ t.artists }}</p>
         {% comment %} album duplicates the cover badge — hidden on request:

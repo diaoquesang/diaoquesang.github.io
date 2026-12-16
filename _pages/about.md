@@ -134,16 +134,53 @@ kind of entry, so the label lives on each card's italic venue line instead.
 
 <h1 class="section-title" id="mixtape">🎼 Mixtape</h1>
 
+{% comment %} quote card removed 2026-12-16 at his request (data kept in _data/mixtape.yml):
 <div class="music-quote">
   <h3>{{ site.data.mixtape.quote_html }}</h3>
   <p class="quote-by">{{ site.data.mixtape.quote_by }}</p>
 </div>
+{% endcomment %}
 
+{% assign first_track = site.data.mixtape.tracks.first %}
+<div class="music-now">
+  <div class="music-showcase">
+    <div class="work-media vinyl-stage">
+      <div class="vinyl-disc">
+        <img class="showcase-cover" src="{{ base }}{{ first_track.cover }}" alt="{{ first_track.title }}" loading="lazy">
+      </div>
+      <button class="queue-track play-fab" data-index="0" aria-label="Play {{ first_track.title }}" title="Play"><i class="fa-solid fa-play"></i></button>
+    </div>
+  </div>
+  <div class="music-now-info">
+    <span class="music-now-badge">{{ first_track.album }} {{ first_track.year }}</span>
+    <h3 class="music-now-title">{{ first_track.title }}</h3>
+    <p class="music-now-artists">{{ first_track.artists }}</p>
+  </div>
+</div>
+
+<div class="music-list scroll-box">
+  {% for t in site.data.mixtape.tracks %}
+    <button class="queue-track music-row" type="button" data-index="{{ forloop.index0 }}" aria-label="Play {{ t.title }} - {{ t.artists }}">
+      <span class="music-row-idx">
+        <span class="music-row-num">{{ forloop.index }}</span>
+        <span class="music-row-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+      </span>
+      <span class="music-row-text">
+        <span class="music-row-title">{{ t.title }}</span>
+        <span class="music-row-artist">{{ t.artists }}</span>
+      </span>
+    </button>
+  {% endfor %}
+</div>
+<div class="scroll-hint">⬆ Scrollable</div>
+
+<!-- pre-2026-12-16 cover-card grid (36 cards, ~20,000px tall) — kept for reference;
+     copy it back over the block above to restore. {% raw %}
 <div class="music-grid">
   {% for t in site.data.mixtape.tracks %}
     <div class="music-card">
       <div class="work-media">
-        <span class="badge">{{ t.badge }}</span>
+        <span class="badge">{{ t.album }}</span>
         <img src="{{ base }}{{ t.cover }}" alt="{{ t.title }}" loading="lazy">
         <button class="queue-track play-fab" data-index="{{ forloop.index0 }}" aria-label="Play {{ t.title }}" title="Play"><i class="fa-solid fa-play"></i></button>
       </div>
@@ -162,3 +199,4 @@ kind of entry, so the label lives on each card's italic venue line instead.
     </div>
   {% endfor %}
 </div>
+{% endraw %} -->

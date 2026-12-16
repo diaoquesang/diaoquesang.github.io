@@ -280,6 +280,11 @@ img { max-width: 100%; }
   /* reading stage: canvas color inside the surface "frame" */
   background: var(--bg);
   transition: background 0.25s ease;
+  /* clip horizontal overflow (hidden map tooltips sit past the right edge on
+     phones) so mobile doesn't widen the layout viewport and push the fixed
+     bottom player bar + drawer toggle off the visible screen; clip (not hidden)
+     keeps vertical tooltips unclipped and avoids creating a scroll container */
+  overflow-x: clip;
 }
 
 .page {
@@ -865,6 +870,275 @@ img { max-width: 100%; }
 
 .music-grid .work-card { margin: 0; }
 
+/* ---------- Mixtape showcase (his ask 2026-12-16): spinning vinyl on the
+   left, current-track info on the right, image-free track list below. Replaces
+   the 36-card grid (kept in _pages/about.md as a reference comment). ---------- */
+.music-now {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 28px;
+  padding: 22px 28px;
+  margin-bottom: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.music-showcase { display: flex; }
+
+.music-showcase .vinyl-stage {
+  position: relative;
+  flex: none;
+  width: 224px;
+  height: 224px;
+  min-width: 0;
+  aspect-ratio: 1 / 1;
+  background: transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+/* static light reflection on the grooves (does not spin with the disc), masked
+   off the cover label so the artwork stays clean */
+.music-showcase .vinyl-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    conic-gradient(from 0deg at 50% 50%,
+      transparent 0deg 238deg,
+      rgba(255, 255, 255, 0.04) 250deg,
+      rgba(255, 255, 255, 0.10) 262deg,
+      rgba(255, 255, 255, 0.03) 274deg,
+      transparent 286deg,
+      transparent 358deg,
+      rgba(255, 255, 255, 0.04) 8deg,
+      rgba(255, 255, 255, 0.09) 20deg,
+      rgba(255, 255, 255, 0.03) 32deg,
+      transparent 44deg 238deg),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.07), transparent 32%, transparent 68%, rgba(255, 255, 255, 0.04));
+  -webkit-mask: radial-gradient(circle at 50% 50%, transparent 0 35%, #000 39%);
+  mask: radial-gradient(circle at 50% 50%, transparent 0 35%, #000 39%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* same cover hover language as the old cards: accent ring on the disc, no lift */
+.music-showcase .vinyl-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--accent);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+  /* below .play-fab (z-index 3) so the hover ring never paints over the FAB */
+  z-index: 2;
+}
+.music-showcase .vinyl-stage:hover::after { opacity: 1; }
+.music-showcase .vinyl-stage:hover .play-fab { transform: scale(1.12); opacity: 1; }
+.music-showcase .play-fab {
+  right: 6px;
+  bottom: 6px;
+  width: 44px;
+  height: 44px;
+  opacity: 1;
+  box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--accent), 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.vinyl-disc {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.06) 0 30%, transparent 30.5%),
+    repeating-radial-gradient(circle at 50% 50%, #1f232a 0 1.5px, #111418 1.5px 3.5px);
+  box-shadow:
+    0 10px 26px rgba(10, 20, 40, 0.28),
+    0 0 0 1px rgba(255, 255, 255, 0.10),
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.14),
+    inset 0 0 14px rgba(0, 0, 0, 0.55);
+  animation: vinyl-spin 20s linear infinite;
+  animation-play-state: paused;
+  will-change: transform;
+}
+.music-showcase.is-rotating .vinyl-disc { animation-play-state: running; }
+
+@keyframes vinyl-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.vinyl-disc img {
+  width: 64%;
+  height: 64%;
+  aspect-ratio: auto;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.14),
+    0 0 0 9px #0e1014,
+    0 0 0 10px rgba(255, 255, 255, 0.08),
+    0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.music-now-info { min-width: 0; }
+
+.music-now-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px 3px;
+  margin-bottom: 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.music-now-badge[hidden] { display: none; }
+
+.music-now-title {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.music-now-artists {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.music-list {
+  max-height: 360px;
+  padding: 6px;
+}
+
+.music-row {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.music-row + .music-row { margin-top: 2px; }
+.music-row:hover { border-color: var(--accent); }
+.music-row:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
+.music-row.is-current { background: var(--accent-soft); }
+.music-row.is-jumped { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+
+.music-row-idx {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 16px;
+}
+
+.music-row-num {
+  font-size: 12px;
+  color: var(--muted);
+  opacity: 0.75;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.15s ease, opacity 0.15s ease;
+}
+
+/* playing row: the index number turns into three bouncing equalizer bars
+   (his ask 2026-12-16); pauses back to the number when playback stops */
+.music-row-bars {
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  height: 12px;
+}
+.music-row.is-current.is-playing .music-row-num { display: none; }
+.music-row.is-current.is-playing .music-row-bars { display: inline-flex; }
+.music-row-bars i {
+  display: block;
+  width: 2.5px;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--accent-ink);
+  transform-origin: bottom;
+  transform: scaleY(0.35);
+  animation: music-row-bounce 0.9s ease-in-out infinite;
+}
+.music-row-bars i:nth-child(1) { animation-delay: -0.2s; }
+.music-row-bars i:nth-child(2) { animation-delay: -0.5s; }
+.music-row-bars i:nth-child(3) { animation-delay: -0.35s; }
+
+@keyframes music-row-bounce {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+.music-row-text {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 40%);
+  align-items: baseline;
+  column-gap: 12px;
+  min-width: 0;
+}
+
+.music-row-title {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.15s ease;
+}
+
+.music-row-artist {
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.music-row.is-current .music-row-num { color: var(--accent-ink); opacity: 1; }
+.music-row.is-current .music-row-title { color: var(--accent-ink); }
+
+@media (max-width: 640px) {
+  .music-now {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    gap: 16px;
+    padding: 18px;
+  }
+  .music-showcase .vinyl-stage { width: 172px; height: 172px; }
+  .music-now-info { width: 100%; }
+  .music-now-title { font-size: 21px; }
+  .music-list { max-height: 300px; }
+  .music-row-text { grid-template-columns: minmax(0, 1fr); row-gap: 1px; }
+}
+
 /* play button floating on the album cover */
 .play-fab {
   position: absolute;
@@ -1015,6 +1289,8 @@ img { max-width: 100%; }
 
 @media (prefers-reduced-motion: reduce) {
   #wave-canvas { display: none; }
+  .vinyl-disc { animation: none; }
+  .music-row-bars i { animation: none; transform: scaleY(0.7); }
 }
 
 /* compact-bar progress hairline (his ask 2026-12-09): at the narrow size the

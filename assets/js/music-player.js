@@ -65,6 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
       name: t.title,
       artist: t.artists || '', // shown in the bar as "title - artist" since 2026-11-21
       album: t.album || '',
+      year: t.year != null ? String(t.year) : '', // album + year chips (Mixtape redesign 2026-12-16)
       // absolute artwork URL for the system media panel (Media Session, 2026-12-10)
       cover: t.cover ? new URL(prefix + t.cover, document.baseURI).href : '',
       file: new URL(prefix + t.audio, document.baseURI).href, // resolves relative to the page, like the browser would
@@ -209,16 +210,117 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ===== highlight the card of the current track =====
+  // Mixtape redesign 2026-12-16: one .music-showcase disc + .music-row list
+  // instead of 36 .music-card covers. The legacy grid branch is kept so the old
+  // markup (commented in _pages/about.md) still works if restored.
+  let shownCurrent = -1;
+
+  function paintShowcase(show, t) {
+    if (!t) return;
+    // the info column sits beside .music-showcase inside .music-now
+    const nowEl = show.closest('.music-now') || show;
+    const cover = show.querySelector('.showcase-cover');
+    if (cover) { cover.src = t.cover; cover.alt = t.name; }
+    const badge = nowEl.querySelector('.music-now-badge');
+    if (badge) {
+      const label = [t.album, t.year].filter(Boolean).join(' ');
+      badge.textContent = label;
+      badge.hidden = !label;
+    }
+    const title = nowEl.querySelector('.music-now-title');
+    if (title) title.textContent = t.name;
+    const artists = nowEl.querySelector('.music-now-artists');
+    if (artists) artists.textContent = t.artist;
+    fitMusicList();
+  }
+
+  // ===== size the Mixtape list to the viewport =====
+  // Clicking the sidebar's Mixtape link anchors #mixtape at its scroll-margin
+  // top; this lets the scroll box take exactly the remaining screen, so the
+  // list (and its scroll hint) ends just above the fixed player bar instead of
+  // being cut off mid-row (his ask 2026-12-16).
+  function fitMusicList() {
+    const title = document.getElementById('mixtape');
+    const list = document.querySelector('.music-list');
+    if (!title || !list) return;
+    const hintEl = list.nextElementSibling && list.nextElementSibling.classList.contains('scroll-hint')
+      ? list.nextElementSibling : null;
+    const bar = document.getElementById('music-player-bar');
+    const anchorTop = parseFloat(getComputedStyle(title).scrollMarginTop) || 0;
+    const listTop = anchorTop + (list.getBoundingClientRect().top - title.getBoundingClientRect().top);
+    const barH = bar ? bar.getBoundingClientRect().height : 0;
+    const gap = 14; // air between the list block and the fixed bar
+    const room = window.innerHeight - barH - gap - listTop;
+    let hintH = 0;
+    if (hintEl) {
+      const wasHidden = hintEl.hidden;
+      hintEl.hidden = false;
+      hintH = hintEl.getBoundingClientRect().height + (parseFloat(getComputedStyle(hintEl).marginTop) || 0);
+      hintEl.hidden = wasHidden;
+    }
+    const contentH = list.scrollHeight + 2; // + border
+    if (room >= contentH) {
+      list.style.maxHeight = 'none'; // the whole playlist fits on one screen
+    } else {
+      list.style.maxHeight = Math.max(120, Math.floor(room - hintH)) + 'px';
+    }
+    if (hintEl) hintEl.hidden = list.scrollHeight - list.clientHeight <= 1;
+  }
+
   function updateCardStates() {
+    const paused = DOM.audio.paused;
+    const hasTracks = !!state.tracks.length;
     let hostMedia = null;
-    document.querySelectorAll('.music-card').forEach((card, i) => {
-      const isCurrent = i === state.current && !!state.tracks.length && card.querySelector('.play-fab');
+    document.querySelectorAll('.music-grid .music-card').forEach((card, i) => {
+      const isCurrent = i === state.current && hasTracks && card.querySelector('.play-fab');
       card.classList.toggle('is-playing', !!isCurrent);
       if (isCurrent) hostMedia = card.querySelector('.work-media');
       const fab = card.querySelector('.play-fab i');
-      if (fab) fab.className = (isCurrent && !DOM.audio.paused) ? 'fa-solid fa-pause' : 'fa-solid fa-play';
+      if (fab) fab.className = (isCurrent && !paused) ? 'fa-solid fa-pause' : 'fa-solid fa-play';
     });
-    // the playing card's cover carries the spectrum too (his ask 2026-12-09)
+
+    const show = document.querySelector('.music-showcase');
+    if (show && hasTracks) {
+      const t = state.tracks[state.current];
+      show.classList.toggle('is-rotating', !paused);
+      const fab = show.querySelector('.play-fab');
+      if (fab) {
+        fab.setAttribute('data-index', String(state.current));
+        fab.setAttribute('aria-label', (paused ? 'Play ' : 'Pause ') + (t ? t.name : ''));
+        fab.title = paused ? 'Play' : 'Pause';
+      }
+      const fabIcon = fab && fab.querySelector('i');
+      if (fabIcon) fabIcon.className = !paused ? 'fa-solid fa-pause' : 'fa-solid fa-play';
+      if (t && show._shownIndex !== state.current) {
+        show._shownIndex = state.current;
+        paintShowcase(show, t);
+      }
+    }
+
+    document.querySelectorAll('.music-row').forEach((row) => {
+      const isCurrent = hasTracks && Number(row.getAttribute('data-index')) === state.current;
+      row.classList.toggle('is-current', isCurrent);
+      row.classList.toggle('is-playing', isCurrent && !paused);
+      if (isCurrent) row.setAttribute('aria-current', 'true');
+      else row.removeAttribute('aria-current');
+    });
+
+    // keep the active list row visible while the track changes (next / prev /
+    // ended / restore) — scroll the list box only, never the whole page
+    const listBox = document.querySelector('.music-list');
+    if (listBox && hasTracks && shownCurrent !== state.current) {
+      const row = listBox.querySelector(`.music-row[data-index="${state.current}"]`);
+      if (row) {
+        const r = row.getBoundingClientRect();
+        const b = listBox.getBoundingClientRect();
+        if (r.top < b.top) listBox.scrollTop += r.top - b.top - 6;
+        else if (r.bottom > b.bottom) listBox.scrollTop += r.bottom - b.bottom + 6;
+      }
+      shownCurrent = state.current;
+    }
+
+    // the playing card's cover carries the spectrum too (legacy grid only —
+    // the round showcase disc stays clean)
     syncCoverWave(hostMedia);
   }
 
@@ -859,12 +961,19 @@ document.addEventListener('DOMContentLoaded', () => {
   // exactly what the round play button runs.
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('.queue-track');
-    const cover = btn ? null : e.target.closest('.music-card .work-media');
+    const cover = btn ? null : e.target.closest('.music-card .work-media, .music-showcase .work-media');
     if (!btn && !cover) return;
     e.preventDefault();
-    const card = (btn || cover).closest('.music-card');
-    const fab = card ? card.querySelector('.queue-track') : null;
-    const idx = fab ? Number(fab.getAttribute('data-index')) : NaN;
+    let idx = NaN;
+    if (btn) {
+      // list rows (.music-row) carry data-index directly and have no .music-card
+      // wrapper — read it from the button itself; the showcase FAB works too
+      idx = Number(btn.getAttribute('data-index'));
+    } else {
+      const card = cover.closest('.music-card, .music-showcase');
+      const fab = card ? card.querySelector('.queue-track') : null;
+      idx = fab ? Number(fab.getAttribute('data-index')) : NaN;
+    }
     if (isNaN(idx)) return;
     // clicking the current track toggles play/pause instead of restarting
     if (idx === state.current) { togglePlay(); return; }
@@ -894,14 +1003,36 @@ document.addEventListener('DOMContentLoaded', () => {
   //   nameEl.style.textIndent = '0';
   // });
   nameEl.addEventListener('click', () => {
+    const row = document.querySelector(`.music-row[data-index="${state.current}"]`);
     const fab = document.querySelector(`.queue-track[data-index="${state.current}"]`);
     const card = fab && fab.closest('.music-card');
-    if (!card) return;
-    card.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'center' });
-    document.querySelectorAll('.music-card.is-jumped').forEach((c) => c.classList.remove('is-jumped'));
-    card.classList.add('is-jumped');
+    const target = row || card;
+    if (!target) return;
+    const jumpBehavior = reduced.matches ? 'auto' : 'smooth';
+    // Mixtape list: put the current row at the top of the scroll box (as close
+    // to the first-row position as scroll range allows)
+    const box = row && row.closest('.scroll-box');
+    if (box) {
+      const r = row.getBoundingClientRect();
+      const b = box.getBoundingClientRect();
+      const padTop = parseFloat(getComputedStyle(box).paddingTop) || 0;
+      box.scrollTo({
+        top: box.scrollTop + (r.top - b.top) - padTop,
+        behavior: jumpBehavior,
+      });
+    }
+    // ...and land exactly where the sidebar's Mixtape nav link lands (#mixtape
+    // section title aligned at its scroll-margin-top)
+    const anchor = document.getElementById('mixtape');
+    if (anchor) {
+      anchor.scrollIntoView({ behavior: jumpBehavior, block: 'start' });
+    } else {
+      target.scrollIntoView({ behavior: jumpBehavior, block: 'center' });
+    }
+    document.querySelectorAll('.is-jumped').forEach((c) => c.classList.remove('is-jumped'));
+    target.classList.add('is-jumped');
     clearTimeout(jumpTimer);
-    jumpTimer = setTimeout(() => card.classList.remove('is-jumped'), 1200);
+    jumpTimer = setTimeout(() => target.classList.remove('is-jumped'), 1200);
   });
 
   // ===== start =====
@@ -943,4 +1074,6 @@ document.addEventListener('DOMContentLoaded', () => {
   applyMode();
   initMediaSession();
   setProgress(DOM.progress, 0);
+  fitMusicList();
+  window.addEventListener('resize', fitMusicList);
 });

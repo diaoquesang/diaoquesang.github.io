@@ -279,6 +279,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!title || !list) return;
     const hintEl = list.nextElementSibling && list.nextElementSibling.classList.contains('scroll-hint')
       ? list.nextElementSibling : null;
+    const isMobile = window.matchMedia('(max-width: 640px)').matches;
     const bar = document.getElementById('music-player-bar');
     const anchorTop = parseFloat(getComputedStyle(title).scrollMarginTop) || 0;
     const listTop = anchorTop + (list.getBoundingClientRect().top - title.getBoundingClientRect().top);
@@ -296,7 +297,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (room >= contentH) {
       list.style.maxHeight = 'none'; // the whole playlist fits on one screen
     } else {
-      list.style.maxHeight = Math.max(120, Math.floor(room - hintH)) + 'px';
+      const fit = Math.floor(room - hintH);
+      // phones cap at the CSS 300px but follow the same 120px floor as desktop,
+      // so short screens get a shorter list instead of a fixed 300px block
+      // floor 77px (~1 track) on both desktop and mobile since 2026-12-17
+      const floor = 77;
+      list.style.maxHeight = Math.max(floor, isMobile ? Math.min(300, fit) : fit) + 'px';
     }
     if (hintEl) hintEl.hidden = list.scrollHeight - list.clientHeight <= 1;
   }

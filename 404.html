@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>404 · Yifei Sun (孙逸飞)</title>
+  <meta name="robots" content="noindex">
+  <!-- custom 404 (his ask 2026-12-16): GitHub Pages serves this file for any
+       missing path. Self-contained on purpose (no sidebar / player / scripts
+       beyond the pre-paint theme snippet) and links are root-absolute because
+       the missing URL can sit at any depth. -->
+  <link rel="icon" type="image/jpeg" href="/images/favicon-cat.jpg">
+  <meta name="theme-color" content="#2f6fed">
+  <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <script>
+    (function () {
+      var t = localStorage.getItem('theme');
+      if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+  <style>
+    /* token fallbacks (same values as assets/css/main.css) so the page still
+       renders correctly when opened straight from disk via file://, where the
+       root-absolute stylesheet link above cannot resolve */
+    :root {
+      --bg: #f5f6f8; --surface: #ffffff; --text: #22272f; --muted: #6b7280;
+      --border: #e4e7ec; --accent: #2f6fed; --accent-ink: #1d5bd6; color-scheme: light;
+    }
+    [data-theme="dark"] {
+      --bg: #0e1117; --surface: #151a23; --text: #e7eaf0; --muted: #9aa4b5;
+      --border: #262e3d; --accent: #6ea0ff; --accent-ink: #9dbcff; color-scheme: dark;
+    }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+        -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.65;
+      color: var(--text);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      min-height: 100vh;
+    }
+    .notfound {
+      text-align: center;
+      max-width: 420px;
+    }
+    .notfound .code {
+      font-size: clamp(72px, 18vw, 120px);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: 0.02em;
+      color: var(--accent);
+    }
+    .notfound h1 {
+      margin: 18px 0 8px;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .notfound p {
+      margin: 0 0 26px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    .notfound .home-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 15px;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .notfound .home-btn:hover {
+      color: #fff;
+      text-decoration: none;
+      filter: brightness(1.08);
+    }
+    .notfound .home-btn:focus-visible {
+      outline: 2px solid var(--accent-ink);
+      outline-offset: 3px;
+    }
+  </style>
+</head>
+<body>
+  <main class="notfound">
+    <div class="code" aria-hidden="true">404</div>
+    <h1>页面不存在</h1>
+    <p>这个地址没有内容，可能是链接旧了，或者手滑多打了一个字符。</p>
+    <a class="home-btn" href="/"><i class="fa-solid fa-house"></i>回主页</a>
+  </main>
+</body>
+</html>

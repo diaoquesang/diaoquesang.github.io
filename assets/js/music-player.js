@@ -300,8 +300,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const fit = Math.floor(room - hintH);
       // phones cap at the CSS 300px but follow the same 120px floor as desktop,
       // so short screens get a shorter list instead of a fixed 300px block
-      // floor 77px (~1 track) on both desktop and mobile since 2026-12-17
-      const floor = 77;
+      // desktop floor 140px (~2 tracks), mobile 77px (~1 track) since 2026-12-17
+      const floor = isMobile ? 77 : 140;
       list.style.maxHeight = Math.max(floor, isMobile ? Math.min(300, fit) : fit) + 'px';
     }
     if (hintEl) hintEl.hidden = list.scrollHeight - list.clientHeight <= 1;

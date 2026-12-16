@@ -1262,6 +1262,8 @@ img { max-width: 100%; }
 .music-row.is-current .music-row-title { color: var(--accent-ink); }
 
 @media (max-width: 640px) {
+  /* horizontal disc + info row on phones, modeled on the desktop card
+     (his ask 2026-12-17); previous stacked layout kept below for reference:
   .music-now {
     grid-template-columns: 1fr;
     justify-items: center;
@@ -1269,40 +1271,47 @@ img { max-width: 100%; }
     gap: 16px;
     padding: 18px;
   }
-  /* stacked layout: veil brightens toward the text block below the disc */
   .music-now::after {
     background: linear-gradient(180deg,
       color-mix(in srgb, var(--surface) 18%, transparent) 0%,
       color-mix(in srgb, var(--surface) 58%, transparent) 42%,
       color-mix(in srgb, var(--surface) 82%, transparent) 100%);
   }
-  /* mobile text-over-art readability tweak 2026-12-17, reverted at his ask 「回退」:
-  .music-now::after {
-    background: linear-gradient(180deg,
-      color-mix(in srgb, var(--surface) 10%, transparent) 0%,
-      color-mix(in srgb, var(--surface) 26%, transparent) 44%,
-      color-mix(in srgb, var(--surface) 82%, transparent) 62%,
-      color-mix(in srgb, var(--surface) 94%, transparent) 100%);
-  }
-  .music-now-badge {
-    display: inline-block;
-    max-width: 100%;
-    margin-bottom: 8px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .music-now-title { font-size: 20px; line-height: 1.3; text-wrap: balance; }
-  .music-now-artists {
-    margin-top: 6px;
-    font-size: 14px;
-    color: color-mix(in srgb, var(--text) 72%, var(--muted));
-    text-wrap: balance;
-  }
   */
-  .music-showcase .vinyl-stage { width: 172px; height: 172px; }
-  .music-now-info { width: 100%; }
-  .music-now-title { font-size: 21px; }
+  .music-now {
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: stretch;
+    text-align: left;
+    gap: 16px;
+    padding: 16px;
+  }
+  .music-now::after {
+    background: linear-gradient(90deg,
+      color-mix(in srgb, var(--surface) 18%, transparent) 0%,
+      color-mix(in srgb, var(--surface) 58%, transparent) 50%,
+      color-mix(in srgb, var(--surface) 82%, transparent) 100%);
+  }
+  .music-showcase .vinyl-stage {
+    width: clamp(112px, 38vw, 152px);
+    height: clamp(112px, 38vw, 152px);
+  }
+  .music-showcase .play-fab {
+    right: 2px;
+    bottom: 2px;
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+    box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent), 0 3px 10px rgba(0, 0, 0, 0.35);
+  }
+  .music-now-info { width: auto; }
+  .music-now-badge {
+    max-width: 100%;
+    margin-bottom: 7px;
+    padding: 1px 8px 2px;
+    font-size: 11.5px;
+  }
+  .music-now-title { font-size: 19px; line-height: 1.3; }
+  .music-now-artists { margin-top: 5px; font-size: 13.5px; }
   .music-list { max-height: 300px; }
   /* reordered-above-list hint tried 2026-12-17 and reverted at his ask
      「不要 就要原来的位置」 — the hint stays right after the list */

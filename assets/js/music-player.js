@@ -215,12 +215,46 @@ document.addEventListener('DOMContentLoaded', () => {
   // markup (commented in _pages/about.md) still works if restored.
   let shownCurrent = -1;
 
+  // crossfade helper: the new artwork swaps in underneath right away, while a
+  // ghost of the previous artwork fades out on top (0.55s, see .art-ghost)
+  const ART_FADE_MS = 550;
+  function spawnArtGhost(host, className, bgImage) {
+    if (!host || !bgImage || bgImage === 'none') return;
+    const ghost = document.createElement('span');
+    ghost.className = 'art-ghost ' + className;
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.style.backgroundImage = bgImage;
+    host.appendChild(ghost);
+    requestAnimationFrame(() => requestAnimationFrame(() => ghost.classList.add('is-gone')));
+    setTimeout(() => ghost.remove(), ART_FADE_MS + 150);
+  }
+
   function paintShowcase(show, t) {
     if (!t) return;
     // the info column sits beside .music-showcase inside .music-now
     const nowEl = show.closest('.music-now') || show;
     const cover = show.querySelector('.showcase-cover');
     if (cover) { cover.src = t.cover; cover.alt = t.name; }
+    // artwork-tinted backdrop (card ambient + disc art, added 2026-12-16);
+    // artwork changes crossfade instead of snapping (added 2026-12-17)
+    if (nowEl.style) {
+      const newArt = `url("${t.cover}")`;
+      const prevArt = nowEl.dataset.nowArt || getComputedStyle(nowEl, '::before').backgroundImage;
+      nowEl.style.setProperty('--now-art', newArt);
+      if (prevArt && prevArt !== 'none' && prevArt !== newArt) {
+        spawnArtGhost(nowEl, 'now-bg-ghost', prevArt);
+      }
+      nowEl.dataset.nowArt = t.cover;
+    }
+    const discArt = show.querySelector('.disc-art');
+    if (discArt) {
+      const newArt = `url("${t.cover}")`;
+      const prevArt = getComputedStyle(discArt).backgroundImage;
+      if (prevArt && prevArt !== 'none' && prevArt !== newArt) {
+        spawnArtGhost(discArt.parentNode, 'disc-art', prevArt);
+      }
+      discArt.style.backgroundImage = newArt;
+    }
     const badge = nowEl.querySelector('.music-now-badge');
     if (badge) {
       const label = [t.album, t.year].filter(Boolean).join(' ');

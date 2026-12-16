@@ -874,6 +874,9 @@ img { max-width: 100%; }
    left, current-track info on the right, image-free track list below. Replaces
    the 36-card grid (kept in _pages/about.md as a reference comment). ---------- */
 .music-now {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
@@ -884,6 +887,42 @@ img { max-width: 100%; }
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
+}
+
+/* ambient cover tint (his idea 2026-12-16: the flat card felt empty). Current
+   track's artwork, heavily blurred, sits behind a surface veil that gets
+   stronger toward the text column so copy keeps full contrast. */
+.music-now::before,
+.music-now > .art-ghost {
+  content: "";
+  position: absolute;
+  inset: -30px;
+  z-index: -2;
+  background-image: var(--now-art, none);
+  background-size: cover;
+  background-position: center;
+  filter: blur(30px) saturate(1.35);
+  opacity: 0.5;
+  pointer-events: none;
+}
+/* temporary copy of the previous artwork that fades out over the new one on
+   track change (spawned by paintShowcase in music-player.js) */
+.art-ghost {
+  transition: opacity 0.55s ease;
+}
+.art-ghost.is-gone {
+  opacity: 0;
+}
+.music-now::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--surface) 18%, transparent) 0%,
+    color-mix(in srgb, var(--surface) 58%, transparent) 46%,
+    color-mix(in srgb, var(--surface) 80%, transparent) 100%);
+  pointer-events: none;
 }
 
 .music-showcase { display: flex; }
@@ -954,6 +993,7 @@ img { max-width: 100%; }
   position: relative;
   width: 100%;
   height: 100%;
+  overflow: hidden;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -972,12 +1012,44 @@ img { max-width: 100%; }
 }
 .music-showcase.is-rotating .vinyl-disc { animation-play-state: running; }
 
+/* blurred artwork pressed into the grooves (background image set from the
+   current track's cover; spins with the disc) */
+.disc-art {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background-size: cover;
+  background-position: center;
+  filter: blur(9px) saturate(1.35) brightness(0.62);
+  transform: scale(1.16);
+  opacity: 0.92;
+  pointer-events: none;
+  z-index: 0;
+}
+/* groove texture rides on top of the tinted art, masked away from the label */
+.vinyl-disc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  z-index: 1;
+  background: repeating-radial-gradient(circle at 50% 50%,
+    rgba(9, 11, 15, 0.62) 0 1.4px,
+    rgba(255, 255, 255, 0.06) 1.4px 2.6px,
+    rgba(9, 11, 15, 0.25) 2.6px 3.6px);
+  -webkit-mask: radial-gradient(circle at 50% 50%, transparent 0 32.5%, #000 34.5%);
+  mask: radial-gradient(circle at 50% 50%, transparent 0 32.5%, #000 34.5%);
+  pointer-events: none;
+}
+
 @keyframes vinyl-spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
 
 .vinyl-disc img {
+  position: relative;
+  z-index: 2;
   width: 64%;
   height: 64%;
   aspect-ratio: auto;
@@ -1131,6 +1203,13 @@ img { max-width: 100%; }
     text-align: center;
     gap: 16px;
     padding: 18px;
+  }
+  /* stacked layout: veil brightens toward the text block below the disc */
+  .music-now::after {
+    background: linear-gradient(180deg,
+      color-mix(in srgb, var(--surface) 18%, transparent) 0%,
+      color-mix(in srgb, var(--surface) 58%, transparent) 42%,
+      color-mix(in srgb, var(--surface) 82%, transparent) 100%);
   }
   .music-showcase .vinyl-stage { width: 172px; height: 172px; }
   .music-now-info { width: 100%; }

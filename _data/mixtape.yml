@@ -1,190 +1,224 @@
 # Mixtape section (renamed from "My Favorite Music" 2026-11-24; anchor id changed
 # to #mixtape the same day at his request — old #my-favorite-music links no longer land).
 # quote shown above the playlist; tracks render as cards + feed the bottom player.
+# Each track's cid (added 2026-12-09) comes from B站's share menu 嵌入代码; the
+# cover-video iframe needs it — bvid-only URLs are refused inside frames.
+# 加新歌时默认插到当前年份的第一位（该年份区块最上方），保持年份内新歌在前。
 
 quote_html: '"音乐可以直达心灵深处，音乐是世界上唯一能以秒为单位，在瞬间改变人情绪状态的艺术。"'
 quote_by: "——中央音乐学院原副院长周海宏教授"
 
 tracks:
+  - album: "自由的你"
+    year: 2026
+    cover: "images/music/ziyoudeni.jpg"
+    title: "自由的你"
+    url: "https://www.bilibili.com/video/BV1NqHe6aEd9/"
+    cid: 42420931765
+    artists: "G.E.M.邓紫棋"
+    audio: "music/ziyoudeni.mp3"
+
   - album: "Looks Can Kill"
     year: 2026
-    cover: "images/lookscankill.png"
+    cover: "images/music/looks-can-kill.jpg"
     title: "Looks Can Kill"
     url: "https://www.bilibili.com/video/BV1Cdnw6NEX5?spm_id_from=333.788.videopod.sections&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 42903734686
     artists: "IVE (아이브)"
-    audio: "music/lookscankill.mp3"
+    audio: "music/looks-can-kill.mp3"
 
   - album: "REVIVE+"
     year: 2026
-    cover: "images/blackhole.png"
+    cover: "images/music/blackhole.jpg"
     title: "BLACKHOLE"
     url: "https://www.bilibili.com/video/BV1WffPBvE2D/?spm_id_from=333.337.search-card.all.click&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 36223192614
     artists: "IVE (아이브)"
     audio: "music/blackhole.mp3"
 
   - album: "窝囊废"
     year: 2026
-    cover: "images/wnf.png"
+    cover: "images/music/wonangfei.jpg"
     title: "窝囊废"
     url: "https://www.bilibili.com/video/BV1j9M468EeF/?spm_id_from=333.337.search-card.all.click&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 39725829576
     artists: "刘凤瑶/曾一鸣/张玮/李琦/派克特"
-    audio: "music/wnf.mp3"
+    audio: "music/wonangfei.mp3"
 
   - album: "危机合约涤墨作战OST"
     year: 2026
-    cover: "images/Battleplan Obliteration.png"
+    cover: "images/music/battleplan-obliteration.jpg"
     title: "Battleplan Obliteration"
     url: "https://www.bilibili.com/video/BV1QUKS65ENW/?spm_id_from=333.337.search-card.all.click&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 39500908305
     artists: "塞壬唱片-MSR/VANTA万塔/祝文越/白羽/封炫宇/VISION SOUND"
-    audio: "music/Battleplan Obliteration.mp3"
+    audio: "music/battleplan-obliteration.mp3"
 
   - album: "in your blue eyes"
     year: 2025
-    cover: "images/in your blue eyes.png"
+    cover: "images/music/in-your-blue-eyes.jpg"
     title: "in your blue eyes"
     url: "https://www.bilibili.com/video/BV118aXzsEvK/?spm_id_from=333.337.search-card.all.click&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 32235914188
     artists: "Ave Mujica/塞壬唱片-MSR"
-    audio: "music/in your blue eyes.mp3"
+    audio: "music/in-your-blue-eyes.mp3"
 
   - album: "危机合约弧光作战OST"
     year: 2025
-    cover: "images/Battleplan Arclight.jpg"
+    cover: "images/music/battleplan-arclight.jpg"
     title: "Battleplan Arclight"
     url: "https://www.bilibili.com/video/BV1WxbrzmECg?spm_id_from=333.788.videopod.sections&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 31788896246
     artists: "塞壬唱片-MSR/Alaina Cross"
-    audio: "music/Battleplan Arclight.mp3"
+    audio: "music/battleplan-arclight.mp3"
 
   - album: "危机合约净罪作战OST"
     year: 2025
-    cover: "images/Battleplan Extinguished Sins.jpg"
+    cover: "images/music/battleplan-extinguished-sins.jpg"
     title: "Battleplan Extinguished Sins"
     url: "https://www.bilibili.com/video/BV1HWNHevEgG/?spm_id_from=333.337.search-card.all.click&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 28245888108
     artists: "塞壬唱片-MSR/Nocturne & Heretic/FROOT JOOCE"
-    audio: "music/Battleplan Extinguished Sins.mp3"
+    audio: "music/battleplan-extinguished-sins.mp3"
 
   - album: "Deadman"
     year: 2025
-    cover: "images/Deadman.jpg"
+    cover: "images/music/deadman.jpg"
     title: "Deadman"
     url: "https://www.bilibili.com/video/BV1xg76zSErE/?spm_id_from=333.337.search-card.all.click&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 30266622381
     artists: "蔡徐坤"
-    audio: "music/Deadman.mp3"
+    audio: "music/deadman.mp3"
 
   - album: "纯妹妹"
     year: 2025
-    cover: "images/zhuyu.jpg"
+    cover: "images/music/zhuyu.jpg"
     title: "珠玉"
     url: "https://www.bilibili.com/video/BV13KJwzdEap/?spm_id_from=333.337.search-card.all.click&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 30000677603
     artists: "单依纯"
     audio: "music/zhuyu.mp3"
 
   - album: "揭幕者们OST"
     year: 2024
-    cover: "images/Ambiguous Morality.png"
+    cover: "images/music/ambiguous-morality.jpg"
     title: "Ambiguous Morality"
     url: "https://www.bilibili.com/video/BV1N6UhYoENX?spm_id_from=333.788.videopod.sections&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 26782599529
     artists: "塞壬唱片-MSR/Adam Gubman/Piper Gubman/Carmela"
-    audio: "music/Ambiguous Morality.mp3"
+    audio: "music/ambiguous-morality.mp3"
 
   - album: "For Cryin' Out Loud! (Explicit)"
     year: 2024
-    cover: "images/fcol.png"
+    cover: "images/music/for-cryin-out-loud.jpg"
     title: "For Cryin' Out Loud"
     url: "https://www.bilibili.com/video/BV1oUYteSEd1/?spm_id_from=333.337.search-card.all.click&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 500001642858113
     artists: "FINNEAS"
-    audio: "music/fcol.mp3"
+    audio: "music/for-cryin-out-loud.mp3"
 
   - album: "麻绳篇章（纯音乐）"
     year: 2024
-    cover: "images/hxq.jpg"
+    cover: "images/music/huoxiaqu.jpg"
     title: "活下去（纯音乐）"
     url: "https://www.bilibili.com/video/BV1HxLEzGEEf/?spm_id_from=333.337.search-card.all.click&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 29599139012
     artists: "Eliezer"
-    audio: "music/hxq.mp3"
+    audio: "music/huoxiaqu.mp3"
 
   - album: "土坡上的狗尾巴草"
     year: 2024
-    cover: "images/tupo.jpg"
+    cover: "images/music/tuposhangdegouweicao.jpg"
     title: "土坡上的狗尾草"
     url: "https://www.bilibili.com/video/BV1SLBmYQEdW/?spm_id_from=333.337.search-card.all.click&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 26936804035
     artists: "卢润泽"
-    audio: "music/tupo.mp3"
+    audio: "music/tuposhangdegouweicao.mp3"
 
   - album: "声生不息·家年华 第3期"
     year: 2023
-    cover: "images/xianhua.jpg"
+    cover: "images/music/xianhua.jpg"
     title: "鲜花"
     url: "https://www.bilibili.com/video/BV1Jc411m7o2/?spm_id_from=333.337.search-card.all.click&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 1369061277
     artists: "韩红/黄绮珊/王心凌/谭维维/郁可唯"
     audio: "music/xianhua.mp3"
 
   - album: "瞬"
     year: 2023
-    cover: "images/shun.jpg"
+    cover: "images/music/shun.jpg"
     title: "瞬"
     url: "https://www.bilibili.com/video/BV1fV41157dV/?spm_id_from=333.337.search-card.all.click&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 1208684518
     artists: "郑润泽"
     audio: "music/shun.mp3"
 
   - album: "LOVE DIVE"
     year: 2022
-    cover: "images/lovedive.png"
+    cover: "images/music/love-dive.jpg"
     title: "LOVE DIVE"
     url: "https://www.bilibili.com/video/BV1GBfqYUEtJ?spm_id_from=333.788.videopod.sections&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 28031520631
     artists: "IVE (아이브)"
-    audio: "music/lovedive.mp3"
+    audio: "music/love-dive.mp3"
 
   - album: "Bless The Lords"
     year: 2022
-    cover: "images/blessthelords.jpg"
+    cover: "images/music/bless-the-lords.jpg"
     title: "Bless The Lords"
     url: "https://www.bilibili.com/video/BV1sj42197Jk?spm_id_from=333.788.videopod.sections&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 1483768604
     artists: "Finley & Mark/Billy Squier/The J. Geils Band/Eddie Money"
-    audio: "music/blessthelords.mp3"
+    audio: "music/bless-the-lords.mp3"
 
   - album: "ELEVEN"
     year: 2021
-    cover: "images/eleven.png"
+    cover: "images/music/eleven.jpg"
     title: "ELEVEN"
     url: "https://www.bilibili.com/video/BV1Dk4y1K7UN/?spm_id_from=333.337.search-card.all.click&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 1176801065
     artists: "IVE (아이브)"
     audio: "music/eleven.mp3"
 
   - album: "如果可以"
     year: 2021
-    cover: "images/ruguokeyi.jpg"
+    cover: "images/music/ruguokeyi.jpg"
     title: "如果可以"
     url: "https://www.bilibili.com/video/BV1PT421X7EZ/?spm_id_from=333.337.search-card.all.click&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 1536473729
     artists: "韦礼安"
     audio: "music/ruguokeyi.mp3"
 
   - album: "Radiant"
     year: 2021
-    cover: "images/Radiant.jpg"
+    cover: "images/music/radiant.jpg"
     title: "Radiant"
     url: "https://www.bilibili.com/video/BV1QU4y1u7D7/?spm_id_from=333.337.search-card.all.click&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 434296146
     artists: "塞壬唱片-MSR/Mary Clare"
-    audio: "music/Radiant.mp3"
+    audio: "music/radiant.mp3"
 
   - album: "冀西南林路行"
     year: 2020
-    cover: "images/shanque.jpg"
+    cover: "images/music/shanque.jpg"
     title: "山雀"
     url: "https://www.bilibili.com/video/BV1fpN7eUEm4/?spm_id_from=333.337.search-card.all.click&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 28238480209
     artists: "万能青年旅店"
     audio: "music/shanque.mp3"
 
   - album: "经典咏流传第二季 第六期"
     year: 2019
-    cover: "images/chilege.png"
+    cover: "images/music/chilege.jpg"
     title: "敕勒歌 (Live)"
     url: "https://www.bilibili.com/video/BV1hC411h7jY/?spm_id_from=333.337.search-card.all.click&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 1473427470
     artists: "谭维维"
     audio: "music/chilege.mp3"
 
   - album: "赤伶"
     year: 2018
-    cover: "images/chiling.jpg"
+    cover: "images/music/chiling.jpg"
     title: "赤伶"
     url: "https://www.bilibili.com/video/BV1cPRsYSEUA/?spm_id_from=333.337.search-card.all.click&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
     artists: "HITA"
@@ -192,104 +226,116 @@ tracks:
 
   - album: "Wild"
     year: 2017
-    cover: "images/Wild.jpg"
+    cover: "images/music/wild.jpg"
     title: "Wild"
     url: "https://www.bilibili.com/video/BV18M411o7Wv/?spm_id_from=333.337.search-card.all.click&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 1344656608
     artists: "Monogem"
-    audio: "music/Wild.mp3"
+    audio: "music/wild.mp3"
 
   - album: "越难越爱 Love Collection 精选"
     year: 2014
-    cover: "images/yuenanyueai.jpg"
+    cover: "images/music/yuenanyueai.jpg"
     title: "越难越爱"
     url: "https://www.bilibili.com/video/BV1k14y1r7Pa/?spm_id_from=333.337.search-card.all.click&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 1266528306
     artists: "吴若希"
     audio: "music/yuenanyueai.mp3"
 
   - album: "연애의 조건 (Love Options)"
     year: 2013
-    cover: "images/loveoptions.jpg"
+    cover: "images/music/love-options.jpg"
     title: "연애의 조건 (LOVE OPTIONS) (恋爱的条件)"
     url: "https://www.bilibili.com/video/BV1PS4A6DEWc/?spm_id_from=333.337.search-card.all.click&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 43270669748
     artists: "BESTie (베스티)"
-    audio: "music/loveoptions.mp3"
+    audio: "music/love-options.mp3"
 
   - album: "梦响新歌声第二季 第1期"
     year: 2013
-    cover: "images/chenzao.png"
+    cover: "images/music/chenzao.jpg"
     title: "趁早 (Live)"
     url: "https://www.bilibili.com/video/BV1xz426jEmA/?spm_id_from=333.337.search-card.all.click&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 41396798697
     artists: "李琦"
     audio: "music/chenzao.mp3"
 
   - album: "Speak A Little Louder"
     year: 2013
-    cover: "images/Staring at You.jpg"
+    cover: "images/music/staring-at-you.jpg"
     title: "Staring at You"
     url: "https://www.bilibili.com/video/BV1FQ4y1h7y2/?spm_id_from=333.788.videopod.sections&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 1333065833
     artists: "Diane Birchz"
-    audio: "music/Staring at You.mp3"
+    audio: "music/staring-at-you.mp3"
 
   - album: "Pureness"
     year: 2013
-    cover: "images/Cry For Me.jpg"
+    cover: "images/music/cry-for-me.jpg"
     title: "Cry For Me"
     url: "https://www.bilibili.com/video/BV1EP9qY5EcX/?spm_id_from=333.337.search-card.all.click&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 28668397407
     artists: "Michita"
-    audio: "music/Cry For Me.mp3"
+    audio: "music/cry-for-me.mp3"
 
   - album: "微加幸福-微笑幸福庆功版"
     year: 2011
-    cover: "images/chatang.png"
+    cover: "images/music/chatang.jpg"
     title: "茶汤"
     url: "https://www.bilibili.com/video/BV1PFe26bEzt/?spm_id_from=333.337.search-card.all.click&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 41994554176
     artists: "郁可唯"
     audio: "music/chatang.mp3"
 
   - album: "信仰在空中飘扬"
     year: 2009
-    cover: "images/guangming.png"
+    cover: "images/music/guangming.jpg"
     title: "光明"
     url: "https://www.bilibili.com/video/BV1HWx7erEnV/?spm_id_from=333.337.search-card.all.click&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 26019040470
     artists: "汪峰"
     audio: "music/guangming.mp3"
 
   - album: "在树上唱歌"
     year: 2009
-    cover: "images/xinqiang.jpg"
+    cover: "images/music/xinqiang.jpg"
     title: "心墙"
     url: "https://www.bilibili.com/video/BV1YWV8zxEA8?spm_id_from=333.788.videopod.sections&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 29833823949
     artists: "郭静"
     audio: "music/xinqiang.mp3"
 
   - album: "下一个天亮"
     year: 2008
-    cover: "images/aiqingxunxi.jpg"
+    cover: "images/music/aiqingxunxi.jpg"
     title: "爱情讯息"
     url: "https://www.bilibili.com/video/BV1q77VzFEpS/?spm_id_from=333.337.search-card.all.click&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 30210853200
     artists: "郭静"
     audio: "music/aiqingxunxi.mp3"
 
   - album: "下一个天亮"
     year: 2008
-    cover: "images/xiayige.jpg"
+    cover: "images/music/xiayigetianliang.jpg"
     title: "下一个天亮"
     url: "https://www.bilibili.com/video/BV1hTLnzAEKZ/?spm_id_from=333.337.search-card.all.click&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 29603335416
     artists: "郭静"
-    audio: "music/xiayige.mp3"
+    audio: "music/xiayigetianliang.mp3"
 
   - album: "我很忙"
     year: 2007
-    cover: "images/pugongying.jpg"
+    cover: "images/music/pugongyingdeyueding.jpg"
     title: "蒲公英的约定"
     url: "https://www.bilibili.com/video/BV1ev4y127BL/?spm_id_from=333.337.search-card.all.click&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
     artists: "周杰伦"
-    audio: "music/pugongying.mp3"
+    audio: "music/pugongyingdeyueding.mp3"
 
   - album: "哈林天堂"
     year: 2003
-    cover: "images/chunni.png"
+    cover: "images/music/chunni.jpg"
     title: "春泥"
     url: "https://www.bilibili.com/video/BV1m14y1d7jB/?spm_id_from=333.337.search-card.all.click&vd_source=3d39889f8509fd4e6637ed46d371b8ea"
+    cid: 1182241085
     artists: "庾澄庆"
     audio: "music/chunni.mp3"

@@ -142,10 +142,11 @@ kind of entry, so the label lives on each card's italic venue line instead.
 {% endcomment %}
 
 {% assign first_track = site.data.mixtape.tracks.first %}
-<div class="music-now">
+<div class="music-now" style="--now-art: url('{{ base }}{{ first_track.cover }}');">
   <div class="music-showcase">
     <div class="work-media vinyl-stage">
       <div class="vinyl-disc">
+        <span class="disc-art" aria-hidden="true" style="background-image: url('{{ base }}{{ first_track.cover }}');"></span>
         <img class="showcase-cover" src="{{ base }}{{ first_track.cover }}" alt="{{ first_track.title }}" loading="lazy">
       </div>
       <button class="queue-track play-fab" data-index="0" aria-label="Play {{ first_track.title }}" title="Play"><i class="fa-solid fa-play"></i></button>

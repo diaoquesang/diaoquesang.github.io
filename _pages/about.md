@@ -159,6 +159,12 @@ kind of entry, so the label lives on each card's italic venue line instead.
   </div>
 </div>
 
+<div class="music-search" role="search">
+  <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+  <input id="music-search" type="search" placeholder="Search title, artist, album or year" aria-label="Search Mixtape" autocomplete="off" spellcheck="false">
+  <button type="button" id="music-search-clear" class="music-search-clear" aria-label="Clear search" hidden><i class="fa-solid fa-xmark"></i></button>
+</div>
+
 <div class="music-list scroll-box">
   {% for t in site.data.mixtape.tracks %}
     <button class="queue-track music-row" type="button" data-index="{{ forloop.index0 }}" aria-label="Play {{ t.title }} - {{ t.artists }}">
@@ -172,6 +178,7 @@ kind of entry, so the label lives on each card's italic venue line instead.
       </span>
     </button>
   {% endfor %}
+  <p class="music-empty" id="music-empty" hidden>No matching tracks</p>
 </div>
 <div class="scroll-hint">⬆ Scrollable</div>
 

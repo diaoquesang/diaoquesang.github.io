@@ -344,7 +344,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const listBox = document.querySelector('.music-list');
     if (listBox && hasTracks && shownCurrent !== state.current) {
       const row = listBox.querySelector(`.music-row[data-index="${state.current}"]`);
-      if (row) {
+      if (row && !row.hidden) {
         const r = row.getBoundingClientRect();
         const b = listBox.getBoundingClientRect();
         if (r.top < b.top) listBox.scrollTop += r.top - b.top - 6;
@@ -1018,6 +1018,60 @@ document.addEventListener('DOMContentLoaded', () => {
     loadTrack(idx, true);
   });
 
+  // ===== filter the Mixtape list (his ask 2026-12-17) =====
+  function initMusicSearch() {
+    const input = document.getElementById('music-search');
+    const clearBtn = document.getElementById('music-search-clear');
+    const list = document.querySelector('.music-list');
+    const empty = document.getElementById('music-empty');
+    if (!input || !list) return;
+    const rows = [...list.querySelectorAll('.music-row')];
+    const haystacks = rows.map((row) => {
+      const t = state.tracks[Number(row.getAttribute('data-index'))];
+      const text = (t ? [t.name, t.artist, t.album, t.year].join(' ') : row.textContent).toLocaleLowerCase();
+      // latin words matched by prefix (so "IVE" hits the artist but not "(Live)");
+      // other scripts (Chinese, Korean…) matched as plain substrings
+      return { text, words: text.match(/[a-z0-9]+/g) || [] };
+    });
+    const apply = () => {
+      const tokens = input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+      let matches = 0;
+      rows.forEach((row, i) => {
+        const hit = tokens.every((tok) => {
+          if (/^[a-z0-9]+$/.test(tok)) return haystacks[i].words.some((w) => w.startsWith(tok));
+          return haystacks[i].text.includes(tok);
+        });
+        row.hidden = !hit;
+        if (hit) {
+          matches++;
+          // visible rows are numbered 1..n while filtered; data-index (playback
+          // mapping) is never touched
+          const num = row.querySelector('.music-row-num');
+          if (num) num.textContent = String(matches);
+        }
+      });
+      if (empty) empty.hidden = matches > 0;
+      if (clearBtn) clearBtn.hidden = !input.value;
+      list.scrollTop = 0;
+      fitMusicList();
+    };
+    input.addEventListener('input', apply);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && input.value) {
+        e.preventDefault();
+        input.value = '';
+        apply();
+      }
+    });
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        input.value = '';
+        apply();
+        input.focus();
+      });
+    }
+  }
+
   // ===== bar track name: click jumps to its card =====
   // (hover pan + hover tooltip were shipped and then switched off on request
   // 2026-11-21 — kept commented in case he wants them back)
@@ -1046,7 +1100,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Mixtape list: put the current row at the top of the scroll box (as close
     // to the first-row position as scroll range allows)
     const box = row && row.closest('.scroll-box');
-    if (box) {
+    if (box && !row.hidden) {
       const r = row.getBoundingClientRect();
       const b = box.getBoundingClientRect();
       const padTop = parseFloat(getComputedStyle(box).paddingTop) || 0;
@@ -1071,6 +1125,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ===== start =====
   extractTracks();
+  initMusicSearch();
   // was: loadTrack(0, false) — every visit sat on the first track; now resume
   // wherever the last switch left off (bounds-checked in case the playlist shrank)
   let startIdx = 0;

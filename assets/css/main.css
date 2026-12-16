@@ -1095,6 +1095,71 @@ img { max-width: 100%; }
   overflow-wrap: anywhere;
 }
 
+/* Mixtape filter field (his ask 2026-12-17): sits between the showcase card
+   and the track list; matches title, artist, album and year as you type */
+.music-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.music-search > i {
+  position: absolute;
+  left: 12px;
+  font-size: 13px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.music-search input {
+  width: 100%;
+  padding: 8px 34px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1.4;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.music-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.music-search input::placeholder { color: var(--muted); opacity: 0.8; }
+.music-search input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.music-search-clear {
+  position: absolute;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+.music-search-clear:hover { color: var(--text); background: var(--accent-soft); }
+.music-search-clear[hidden] { display: none; }
+.music-row[hidden] { display: none; }
+.music-empty {
+  margin: 0;
+  padding: 20px 8px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+.music-empty[hidden] { display: none; }
+
 .music-list {
   max-height: 360px;
   padding: 6px;

@@ -392,6 +392,14 @@ img { max-width: 100%; }
 .stat-badge:hover .stat-value { color: var(--accent-ink); }
 .stat-badge .stat-value:empty { display: none; }
 .res-link { margin-left: 3px; }
+/* stat badges keep the Code-pill shape/fill but use plain black/white text
+   (his ask 2026-12-17): --text is near-black in light, near-white in dark */
+.stat-badge,
+.stat-badge:hover,
+.stat-badge i,
+.stat-badge:hover i,
+.stat-badge .stat-value,
+.stat-badge:hover .stat-value { color: var(--text); }
 
 /* ---------- education / experience rows ---------- */
 /* old banner rows (.timeline-row/.timeline-logo/.timeline-text) replaced by

@@ -142,3 +142,10 @@ preprints:
       resources: []
       authors_html: 'Jincheng Li<sup>*</sup>, Zhengyi Liu<sup>*</sup>, Zelin Liu<sup>*</sup>, Yihui Zhan, <b>Yifei Sun</b>, Xiangyu Li, Minye Shao, Lingyao Kong, Tao Hou, Xinheng Lyu, Lanfeng Zhong, Ziquan Zhu, Rongzhao Zhang<sup>†</sup>, Rui Yan<sup>†</sup>, S. Kevin Zhou<sup>†</sup>'
       venue_html: '<i>arXiv</i>'
+    - highlight: "arXiv 2026"
+      title: "Diagnosis by Composition: Learning the Visual Vocabulary of Radiological Diagnosis"
+      url: "https://arxiv.org/abs/2611.05231"
+      resources:
+        - { label: "🧑🏻‍💻 Code", url: "https://anonymous.4open.science/r/DiagnosisByComposition" }
+      authors_html: 'Kaihua Hou, Wei Liu, Yi Huang, Hao Zhang, Haibo Jin, <b>Yifei Sun</b>, Yuan Gao, Zuoou Li, Ling Zhang, Ahmed Alaa, Geoffrey H. Tison, Xu Han, Ke Yan'
+      venue_html: '<i>arXiv</i>'

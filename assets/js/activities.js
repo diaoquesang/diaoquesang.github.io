@@ -175,13 +175,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function openLightbox(btn, startIndex) {
     ensureLightbox();
-    const wrap = btn.closest('.photo-set');
-    const data = wrap ? wrap.querySelector('.photo-data') : null;
-    const entries = data ? Array.from(data.querySelectorAll('[data-src]')) : [];
-    group = entries.map((el) => ({
-      src: el.getAttribute('data-src'),
-      caption: el.getAttribute('data-caption') || '',
-    }));
+    const poster = btn.getAttribute('data-poster');
+    if (poster) {
+      // publication poster button (his ask 2026-12-17): single image in the same viewer
+      group = [{ src: poster, caption: 'Poster' }];
+    } else {
+      const wrap = btn.closest('.photo-set');
+      const data = wrap ? wrap.querySelector('.photo-data') : null;
+      const entries = data ? Array.from(data.querySelectorAll('[data-src]')) : [];
+      group = entries.map((el) => ({
+        src: el.getAttribute('data-src'),
+        caption: el.getAttribute('data-caption') || '',
+      }));
+    }
     if (!group.length) return;
     index = Math.min(Math.max(0, startIndex || 0), group.length - 1);
     lastFocus = btn;
@@ -290,6 +296,8 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.addEventListener('click', (e) => {
+    const posterBtn = e.target.closest('.poster-link');
+    if (posterBtn) { hidePopNow(); openLightbox(posterBtn, 0); return; }
     const btn = e.target.closest('.photo-chip');
     if (btn) { hidePopNow(); openLightbox(btn, 0); }
   });

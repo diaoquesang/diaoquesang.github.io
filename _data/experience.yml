@@ -1,18 +1,18 @@
 # Experience section — same shape as education.yml (see its header comment)
 
-- logo: "https://github.com/user-attachments/assets/a34e995c-cc60-40a8-a191-18e753d0110e"
+- logo: "images/logos/damo-academy.png"
   date: "2026.02 - 2026.08"
   role_html: "Research Intern"
   text_html: |-
     <a href="https://damo.alibaba.com/">DAMO Academy</a>, <a href="https://www.alibabagroup.com/">Alibaba Group</a>, Hangzhou, China, Supervised by <a href="https://scholar.google.com/citations?user=TVGx4KgAAAAJ">Ke Yan (闫轲)</a>
 
-- logo: "https://github.com/user-attachments/assets/c9a61583-b67c-493c-94a6-1dd2df5fbb13"
+- logo: "images/logos/zju-medical-ai.png"
   date: "2025.03 - 2025.08"
   role_html: "Research Intern"
   text_html: |-
     <a href="http://realdoctor.zju.edu.cn/index/">Zhejiang Key Laboratory of Medical Imaging Artificial Intelligence</a>, <a href="https://www.zju.edu.cn/">Zhejiang University</a>, Hangzhou, China, Supervised by <a href="https://person.zju.edu.cn/0004274">Jian Wu (吴健)</a>
 
-- logo: "https://github.com/user-attachments/assets/b105cced-5a82-4710-8570-0aaa7ffdb68e"
+- logo: "images/logos/sribd.png"
   date: "2023.06 - 2025.06"
   role_html: "Research Intern"
   text_html: |-

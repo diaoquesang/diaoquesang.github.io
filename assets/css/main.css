@@ -392,6 +392,7 @@ img { max-width: 100%; }
 .stat-badge:hover .stat-value { color: var(--accent-ink); }
 .stat-badge .stat-value:empty { display: none; }
 .res-link { margin-left: 3px; }
+.poster-link { font-family: inherit; cursor: pointer; }
 /* stat badges keep the Code-pill shape/fill and accent icon; label/number use
    plain black/white text (his ask 2026-12-17): --text is near-black in light,
    near-white in dark; icons stay --accent-ink like the Code badge */
@@ -450,7 +451,11 @@ img { max-width: 100%; }
    wider plates squeeze the text column and orphan the trailing supervisor name */
 .entry-logo {
   flex: 0 0 168px;
-  height: 76px;
+  /* desktop: plate stretches with the card when the copy wraps (like
+     .work-media in publications), min-height keeps the single-line look */
+  align-self: stretch;
+  /* min-height: 76px; — tried without it 2026-12-17 at his ask 「试试」 */
+  height: auto;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -605,6 +610,16 @@ img { max-width: 100%; }
   padding: 8px;
 }
 
+/* desktop: the copy sets the card height, not the 5/3 image box (his ask
+   2026-12-17); the teaser fills the media column, which stretches with the card */
+@media (min-width: 1001px) {
+  .work-card .work-media img {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+  }
+}
+
 .badge {
   position: absolute;
   top: 10px;
@@ -613,9 +628,13 @@ img { max-width: 100%; }
   padding: 3px 10px;
   font-size: 12px;
   font-weight: 600;
-  color: #dbe6ff;
-  background: rgba(20, 30, 52, 0.82);
-  border: 1px solid rgba(120, 150, 210, 0.4);
+  /* always look like the dark-theme Code pill (his ask 2026-12-17): dark surface
+     #151a23 composited with dark accent-soft, dark-theme --text #e7eaf0 */
+  color: #e7eaf0;
+  background:
+    linear-gradient(rgba(110, 160, 255, 0.12), rgba(110, 160, 255, 0.12)),
+    #151a23;
+  border: 1px solid transparent;
   border-radius: 999px;
   backdrop-filter: blur(3px);
   max-width: calc(100% - 20px);
@@ -636,6 +655,10 @@ img { max-width: 100%; }
 
 .work-title a { color: var(--text); }
 .work-title a:hover { color: var(--accent); text-decoration: none; }
+/* poster is a <button>, so it needs the same text color as the neighboring
+   link badges inside .work-title (2026-12-17) */
+.work-title .poster-link { color: var(--text); }
+.work-title .poster-link:hover { color: var(--accent); }
 
 /* pre-2026-12-16 plain bracketed resource links; unified pill rules now live
    next to .badge-row above (.stat-badge, .res-link shared block):

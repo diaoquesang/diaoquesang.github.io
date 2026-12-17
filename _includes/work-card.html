@@ -17,7 +17,12 @@
         {% elsif rl contains "graph" %}{% assign ri = "fa-solid fa-chart-line" %}
         {% elsif rl contains "dataset" %}{% assign ri = "fa-solid fa-database" %}
         {% else %}{% assign ri = "fa-solid fa-link" %}{% endif %}
-        <a class="res-link" href="{{ r.url }}" target="_blank" rel="noopener"><i class="{{ ri }}" aria-hidden="true"></i>{{ r.label | split: " " | last }}</a>
+        {% if rl contains "poster" %}
+          {% comment %}poster opens the shared in-page lightbox (his ask 2026-12-17){% endcomment %}
+          <button type="button" class="res-link poster-link" data-poster="{{ base }}{{ r.url }}"><i class="{{ ri }}" aria-hidden="true"></i>{{ r.label | split: " " | last }}</button>
+        {% else %}
+          <a class="res-link" href="{{ r.url }}" target="_blank" rel="noopener"><i class="{{ ri }}" aria-hidden="true"></i>{{ r.label | split: " " | last }}</a>
+        {% endif %}
       {% endfor %}
     </h3>
     <p class="work-authors">{{ include.item.authors_html }}</p>

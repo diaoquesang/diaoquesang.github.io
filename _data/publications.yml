@@ -8,14 +8,14 @@ note_html: '<sup>*</sup>: Equal Contribution, <sup>†</sup>: Corresponding Auth
 conferences:
   featured:
     - badge: "AAAI 2026"
-      image: "https://github.com/user-attachments/assets/0e6e7349-b743-4685-bd25-c90fc3e8e0fd"
+      image: "images/WDT-MD.jpg"
       title: "WDT-MD: Wavelet Diffusion Transformers for Microaneurysm Detection in Fundus Images"
       url: "https://ojs.aaai.org/index.php/AAAI/article/view/37882"
       resources:
         - { label: "🧑🏻‍💻 Code", url: "https://github.com/diaoquesang/WDT-MD" }
         - { label: "🌐 Page", url: "https://diaoquesang.github.io/WDT-MD-Project-Page/" }
         - { label: "🗒️ Survey", url: "https://github.com/diaoquesang/Paper-List-for-Medical-Anomaly-Detection" }
-        - { label: "📜 Poster", url: "https://raw.githubusercontent.com/diaoquesang/diaoquesang.github.io/main/pdfs/WDT-MD_Poster.pdf" }
+        - { label: "📜 Poster", url: "images/posters/WDT-MD_Poster.jpg" }
       authors_html: '<b>Yifei Sun</b>, Yuzhi He, Junhao Jia, Jinhong Wang, Changmiao Wang<sup>†</sup>, Ruiquan Ge<sup>†</sup>, Hongxia Xu<sup>†</sup>'
       venue_html: '<i>AAAI Conference on Artificial Intelligence</i>'
 
@@ -27,7 +27,7 @@ conferences:
         - { label: "🧑🏻‍💻 Code", url: "https://github.com/diaoquesang/GL-LCM" }
         - { label: "🌐 Page", url: "https://diaoquesang.github.io/GL-LCM-Project-Page/" }
         - { label: "🗒️ Survey", url: "https://github.com/diaoquesang/A-detailed-summarization-about-bone-suppression-in-Chest-X-rays/" }
-        - { label: "📜 Poster", url: "https://raw.githubusercontent.com/diaoquesang/diaoquesang.github.io/main/pdfs/GL-LCM_Poster.pdf" }
+        - { label: "📜 Poster", url: "images/posters/GL-LCM_Poster.jpg" }
       authors_html: '<b>Yifei Sun</b>, Zhanghao Chen, Hao Zheng, Yuqing Lu, Lixin Duan, Fenglei Fan, Ahmed Elazab, Xiang Wan, Changmiao Wang<sup>†</sup>, Ruiquan Ge<sup>†</sup>'
       venue_html: '<i>International Conference on Medical Image Computing and Computer Assisted Intervention</i>'
 
@@ -38,7 +38,7 @@ conferences:
       resources:
         - { label: "🧑🏻‍💻 Code", url: "https://github.com/fyyyz24/MIND" }
         - { label: "🌐 Page", url: "https://fyyyz24.github.io/MIND-Project-Page/" }
-        - { label: "📜 Poster", url: "https://raw.githubusercontent.com/diaoquesang/diaoquesang.github.io/main/pdfs/MIND_Poster.pdf" }
+        - { label: "📜 Poster", url: "images/posters/MIND_Poster.jpg" }
       authors_html: 'Yunzhan Fu, Xiangyu Shen, <b>Yifei Sun</b>, Yuhan Chen, Jian Wu<sup>†</sup>, Hongxia Xu<sup>†</sup>'
       venue_html: '<i>ACM International Conference on Multimedia</i>'
 
@@ -49,7 +49,7 @@ conferences:
         - { label: "🧑🏻‍💻 Code", url: "https://github.com/ZhanYiHui06/MICCAI2026" }
         - { label: "🌐 Page", url: "https://zhanyihui06.github.io/Cross-Domain-Cell-Detection/" }
         - { label: "🗒️ Survey", url: "https://github.com/li00000011/Paper-List-for-Cell-Detection" }
-        - { label: "📜 Poster", url: "https://raw.githubusercontent.com/diaoquesang/diaoquesang.github.io/main/pdfs/SC-UNSB_Poster.pdf" }
+        - { label: "📜 Poster", url: "images/posters/SC-UNSB_Poster.jpg" }
       authors_html: 'Jincheng Li<sup>*</sup>, Yuzhi He<sup>*</sup>, Yihui Zhan, Xinmei Zhang, <b>Yifei Sun</b>, Zelin Liu, Lichi Zhang, Minye Shao, Lili Zhao<sup>†</sup>'
       venue_html: '<i>International Conference on Medical Image Computing and Computer Assisted Intervention</i>'
 
@@ -110,7 +110,6 @@ journals:
         - { label: "🧑🏻‍💻 Code", url: "https://github.com/diaoquesang/BS-LDM" }
         - { label: "🌐 Page", url: "https://benny0323.github.io/BS-LDM-Project-Page/" }
         - { label: "🗒️ Survey", url: "https://github.com/diaoquesang/A-detailed-summarization-about-bone-suppression-in-Chest-X-rays/" }
-        - { label: "📔 Graph", url: "https://raw.githubusercontent.com/diaoquesang/diaoquesang.github.io/main/pdfs/BS-LDM_Graph.pdf" }
       authors_html: '<b>Yifei Sun</b>, Zhanghao Chen, Hao Zheng, Wenming Deng, Jin Liu, Wenwen Min, Ahmed Elazab, Xiang Wan, Changmiao Wang<sup>†</sup>, Ruiquan Ge<sup>†</sup>'
       venue_html: '<i>IEEE Journal of Biomedical and Health Informatics</i>'
 
@@ -126,7 +125,7 @@ journals:
 preprints:
   featured:
     - badge: "arXiv 2026"
-      image: "https://github.com/user-attachments/assets/f0c4c313-18dd-44ee-b599-b43b5b5536fc"
+      image: "images/DeBoneDiT.jpg"
       title: "DeBoneDiT: Depth-Driven Conditional Bridge Diffusion Transformers for Bone Suppression in Chest X-Ray Images"
       url: "https://arxiv.org/abs/2610.19466"
       resources:

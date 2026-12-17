@@ -134,3 +134,11 @@ preprints:
         - { label: "🗒️ Survey", url: "https://github.com/diaoquesang/A-detailed-summarization-about-bone-suppression-in-Chest-X-rays/" }
       authors_html: '<b>Yifei Sun</b>, Fenglei Fan, Junhao Jia, Wenming Deng, Hongxia Xu, Changmiao Wang<sup>†</sup>, Ruiquan Ge<sup>†</sup>'
       venue_html: '<i>arXiv</i>'
+
+  list:
+    - highlight: "arXiv 2026"
+      title: "PathLoop: Self-Evolving Multi-Agent Reasoning for Evidence-Grounded Whole-Slide Image Analysis"
+      url: "https://arxiv.org/abs/2611.19527"
+      resources: []
+      authors_html: 'Jincheng Li<sup>*</sup>, Zhengyi Liu<sup>*</sup>, Zelin Liu<sup>*</sup>, Yihui Zhan, <b>Yifei Sun</b>, Xiangyu Li, Minye Shao, Lingyao Kong, Tao Hou, Xinheng Lyu, Lanfeng Zhong, Ziquan Zhu, Rongzhao Zhang<sup>†</sup>, Rui Yan<sup>†</sup>, S. Kevin Zhou<sup>†</sup>'
+      venue_html: '<i>arXiv</i>'

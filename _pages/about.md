@@ -66,6 +66,8 @@ redirect_from:
   {% include work-card.html item=item %}
 {% endfor %}
 
+{% include paper-list.html items=site.data.publications.preprints.list %}
+
 <h1 class="section-title" id="honors">🏅 Honors</h1>
 
 <h2 class="sub-title">Distinctions</h2>

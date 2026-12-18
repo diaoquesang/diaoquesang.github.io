@@ -128,7 +128,8 @@ preprints:
       image: "images/Lesion-CLIP.jpg"
       title: "One Lesion, Many Views: Disentangled Vision-Language Pretraining for Multi-Dimensional Lesion Understanding"
       url: ""
-      resources: []
+      resources:
+        - { label: "🧑🏻‍💻 Code", url: "https://anonymous.4open.science/r/Lesion-CLIP" }
       authors_html: '<b>Yifei Sun</b>, Haibo Jin, Yuan Gao, Wei Liu, Yi Huang, Hao Zhang, Kaihua Hou, Jian Wu, Hongxia Xu<sup>†</sup>, Ling Zhang, Yu Shi, Ke Yan<sup>†</sup>'
       venue_html: '<i>arXiv</i>'
 

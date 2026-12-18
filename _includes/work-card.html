@@ -7,7 +7,7 @@
   </div>
   <div class="work-body">
     <h3 class="work-title">
-      <a href="{{ include.item.url }}" target="_blank" rel="noopener">{{ include.item.title }}</a>
+      {% assign wurl = include.item.url | default: "" %}{% if wurl != "" %}<a href="{{ wurl }}" target="_blank" rel="noopener">{{ include.item.title }}</a>{% else %}<span>{{ include.item.title }}</span>{% endif %}
       {% for r in include.item.resources %}
         {% assign rl = r.label | downcase %}
         {% if rl contains "code" %}{% assign ri = "fa-solid fa-code" %}

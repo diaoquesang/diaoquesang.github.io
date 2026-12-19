@@ -28,6 +28,8 @@ list:
     flag: "cn"
     lat: 30.27
     lng: 120.15
+    photos:
+      - "images/activities/qitid-2026-1.jpg"
   - date: "2026.11"
     name: "The 4th CCF Digital Medicine Symposium"
     abbr: "DMS 2026"

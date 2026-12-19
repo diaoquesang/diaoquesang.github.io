@@ -9,15 +9,6 @@ quote_html: '"音乐可以直达心灵深处，音乐是世界上唯一能以秒
 quote_by: "——中央音乐学院原副院长周海宏教授"
 
 tracks:
-  - album: "男人局"
-    year: 2026
-    cover: "images/music/xiaoxiong.jpg"
-    title: "小熊 (请你抱着我抱着我)"
-    url: "https://www.bilibili.com/video/BV15CkWzJEtQ/"
-    cid: 44154748954
-    artists: "金志文"
-    audio: "music/xiaoxiong.mp3"
-
   - album: "自由的你"
     year: 2026
     cover: "images/music/ziyoudeni.jpg"

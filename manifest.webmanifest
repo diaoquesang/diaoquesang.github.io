@@ -1,8 +1,8 @@
 {
   "name": "Yifei Sun (孙逸飞)",
   "short_name": "Yifei Sun",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "/index.html",
+  "scope": "/index.html",
   "display": "standalone",
   "background_color": "#0e1117",
   "theme_color": "#2f6fed",

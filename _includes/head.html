@@ -72,7 +72,10 @@
      worker on purpose — no stale-cache layers to fight after every push. With
      display:standalone the installed icon opens without browser chrome, which
      pairs with the existing Media Session playback. Icons are the pre-existing
-     Android Chrome set (192/512) from the original site. -->
+     Android Chrome set (192/512) from the original site. start_url/scope are
+     narrowed to /index.html (2026-12-24) so links to the project pages under
+     diaoquesang.github.io/... count as out-of-scope and open in a browser tab
+     instead of a second standalone app window. -->
 <link rel="manifest" href="{{ base }}manifest.webmanifest">
 
 <!-- Font Awesome 6 (same CDN as the original site) -->

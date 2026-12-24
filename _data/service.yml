@@ -5,7 +5,7 @@
 conferences:
   # review years dropped from all entries 2026-11-24 at his request (never rendered anyway)
   - { name: "ICLR", url: "https://iclr.cc/" }
-  - { name: "CVPR", url: "https://cvpr.thecvf.com/" }
+  - { name: "KDD", url: "https://www.kdd.org/" }
   - { name: "WWW", url: "https://thewebconf.org/" } # yearless series homepage (www.thewebconf.org does not resolve; year sites are www20XX.thewebconf.org)
   - { name: "AAAI", url: "https://aaai.org/" }
   - { name: "ACM MM", url: "https://acmmm.org/" }
